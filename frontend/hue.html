@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · Lights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg0:#040806; --g1:#0f2618; --g2:#163a22; --g3:#1e5430; --g4:#28703f; --g5:#34904f; --g6:#42b462; --g7:#5cd47a; --g8:#88e8a0;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444; --t5:#253028;
+  --r:#e05555; --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4;
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12); --glass-bd-bright:rgba(52,144,79,.22);
+  --blur:18px; --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body { min-height:100%; background:var(--bg0); color:var(--t1); font-family:'Outfit',sans-serif; font-weight:300; }
+body {
+  background:
+    radial-gradient(ellipse at 15% 8%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 55%),
+    radial-gradient(ellipse at 85% 92%, color-mix(in srgb, var(--g3) 22%, transparent), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,17,12,1), rgba(4,8,6,1));
+  min-height:100vh; padding-bottom:calc(var(--safe-bot) + 30px);
+}
+.serif { font-family:'Cormorant Garamond',Georgia,serif; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+@keyframes pulse { 0%,100%{opacity:.4;} 50%{opacity:1;} }
+
+.wrap { max-width:900px; margin:0 auto; padding:calc(var(--safe-top) + 64px) 16px 0; }
+.page-head { margin-bottom:18px; animation:fadeUp .5s ease both; }
+.page-kicker { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(40px,8vw,58px); font-weight:300; line-height:1; }
+
+.section-label { font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--t4); margin:22px 0 12px; }
+.card { background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur)); border:1px solid var(--glass-bd); border-radius:14px; padding:18px; margin-bottom:12px; }
+
+/* pairing */
+.pair-step { display:flex; gap:14px; align-items:flex-start; padding:12px 0; }
+.pair-num { width:26px; height:26px; border-radius:50%; background:rgba(52,144,79,.12); color:var(--g7); font-family:'JetBrains Mono',monospace; font-size:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.pair-body { font-size:14px; color:var(--t2); line-height:1.55; }
+
+.btn { background:var(--g3); border:1px solid var(--g4); color:#fff; border-radius:10px; padding:11px 16px; font-family:'Outfit',sans-serif; font-size:14px; cursor:pointer; transition:background .2s; }
+.btn:active { background:var(--g4); }
+.btn:disabled { opacity:.5; cursor:default; }
+.btn-ghost { background:transparent; border:1px solid var(--glass-bd); color:var(--t2); }
+.btn-sm { font-size:12px; padding:8px 12px; }
+input { background:rgba(8,18,10,.6); border:1px solid var(--glass-bd); border-radius:9px; padding:10px 12px; color:var(--t1); font-family:'Outfit',sans-serif; font-size:14px; outline:none; }
+
+/* lights grid */
+.lights-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px; }
+.light { background:var(--glass); border:1px solid var(--glass-bd); border-radius:14px; padding:16px; transition:border-color .2s; }
+.light.on { border-color:rgba(196,160,53,.3); }
+.light.unreachable { opacity:.5; }
+.light-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.light-name { font-family:'Cormorant Garamond',Georgia,serif; font-size:19px; font-weight:500; }
+.light-glow { width:22px; height:22px; border-radius:50%; background:#2a2a2a; transition:all .3s; flex-shrink:0; }
+.light.on .light-glow { box-shadow:0 0 14px 2px var(--glow,#f0d488); background:var(--glow,#f0d488); }
+/* toggle */
+.tog { width:46px; height:26px; border-radius:100px; background:rgba(255,255,255,.1); position:relative; cursor:pointer; transition:background .25s; flex-shrink:0; }
+.tog.on { background:var(--g4); }
+.tog::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .25s; }
+.tog.on::after { transform:translateX(20px); }
+/* sliders */
+.slider-row { margin-top:12px; }
+.slider-label { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--t4); margin-bottom:5px; display:flex; justify-content:space-between; }
+input[type=range] { width:100%; -webkit-appearance:none; appearance:none; height:6px; border-radius:3px; background:rgba(255,255,255,.1); outline:none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--g6); cursor:pointer; }
+input[type=range]::-moz-range-thumb { width:18px; height:18px; border-radius:50%; background:var(--g6); cursor:pointer; border:none; }
+.bri-track { background:linear-gradient(90deg, #3a3320, var(--gold)); }
+.ct-track { background:linear-gradient(90deg, #ffb766, #fff, #aaccff); }
+/* color swatches */
+.swatches { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.swatch { width:26px; height:26px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:transform .15s; }
+.swatch:active { transform:scale(.9); }
+
+/* scenes */
+.scene-row { display:flex; gap:10px; flex-wrap:wrap; }
+.scene-btn { background:var(--glass); border:1px solid var(--glass-bd); border-radius:12px; padding:14px 18px; cursor:pointer; font-size:14px; transition:border-color .2s, background .2s; display:flex; align-items:center; gap:8px; }
+.scene-btn:active { background:rgba(52,144,79,.12); }
+.scene-btn .ic { font-size:18px; }
+.scene-btn.canopy { border-color:rgba(196,160,53,.25); }
+
+.empty-note { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); padding:8px 0; line-height:1.6; }
+.stale-tag { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--gold); margin-left:8px; }
+.toast { position:fixed; bottom:calc(var(--safe-bot) + 20px); left:50%; transform:translateX(-50%) translateY(80px); background:var(--g3); border:1px solid var(--g5); color:#fff; padding:12px 22px; border-radius:100px; font-size:13px; transition:transform .3s; z-index:100; box-shadow:0 8px 28px rgba(0,0,0,.4); }
+.toast.show { transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-kicker">Smart Home</div>
+    <div class="page-title">Lights.</div>
+  </div>
+  <div id="content"><div class="empty-note">Checking for your Hue Bridge…</div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/nav.js"></script>
+<script>
+const esc = s => (s==null?'':String(s)).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+const api = (u,o) => fetch(u,o).then(r=>r.json());
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2000); }
+
+// Convert Hue hue/sat to an approximate CSS color for the glow.
+function hueToCss(h, s, bri) {
+  if (h == null) return '#f0d488'; // warm white default
+  const hh = (h / 65535) * 360;
+  const ss = s != null ? (s / 254) * 100 : 70;
+  const ll = bri != null ? 35 + (bri / 254) * 35 : 55;
+  return `hsl(${hh}, ${ss}%, ${ll}%)`;
+}
+
+// Preset color swatches (name → hue/sat).
+const SWATCHES = [
+  { css:'#f0d488', label:'Warm', ct:400 },
+  { css:'#ffffff', label:'White', ct:230 },
+  { css:'#aaccff', label:'Cool', ct:153 },
+  { css:'#ff5555', label:'Red', hue:0, sat:254 },
+  { css:'#ff9c3a', label:'Orange', hue:5000, sat:254 },
+  { css:'#42b462', label:'Green', hue:25500, sat:254 },
+  { css:'#4a90d4', label:'Blue', hue:46920, sat:254 },
+  { css:'#9352c4', label:'Purple', hue:50000, sat:254 },
+];
+
+async function init() {
+  const status = await api('/api/hue/status');
+  if (!status.paired) return renderPairing();
+  renderLights();
+}
+
+// ───────── PAIRING ─────────
+async function renderPairing(prefillIp) {
+  const c = document.getElementById('content');
+  // Try discovery.
+  let bridges = [];
+  try { const d = await api('/api/hue/discover'); bridges = d.bridges || []; } catch {}
+  const found = bridges[0];
+  c.innerHTML = `
+    <div class="card">
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;margin-bottom:4px">Connect your Hue Bridge</h2>
+      <div class="empty-note" style="padding:0 0 14px">A one-time pairing. After this, Canopy controls your lights directly over your network — no cloud, no re-login.</div>
+      <div class="pair-step"><div class="pair-num">1</div><div class="pair-body">${found ? `Found a bridge at <strong>${esc(found.internalipaddress)}</strong>.` : 'Enter your Bridge IP (Hue app → Settings → My Bridge), or it may auto-fill if discovered.'}</div></div>
+      <div class="pair-step"><div class="pair-num">2</div><div class="pair-body"><strong>Press the round button</strong> on top of your Hue Bridge.</div></div>
+      <div class="pair-step"><div class="pair-num">3</div><div class="pair-body">Within 30 seconds, tap Pair below.</div></div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <input id="bridge-ip" placeholder="Bridge IP (e.g. 192.168.1.42)" value="${esc(found?.internalipaddress || prefillIp || '')}" style="flex:1;min-width:180px">
+        <button class="btn" id="pair-btn">Pair</button>
+      </div>
+      <div id="pair-msg" class="empty-note"></div>
+    </div>`;
+  document.getElementById('pair-btn').onclick = async () => {
+    const ip = document.getElementById('bridge-ip').value.trim();
+    const msg = document.getElementById('pair-msg');
+    if (!ip) { msg.textContent = 'Enter the bridge IP first.'; return; }
+    msg.textContent = 'Pairing…';
+    const r = await api('/api/hue/pair', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ bridge_ip: ip }) });
+    if (r.ok) { toast('Paired!'); renderLights(); }
+    else if (r.error === 'button_not_pressed') { msg.textContent = r.message; }
+    else { msg.textContent = 'Failed: ' + (r.message || r.error || 'unknown'); }
+  };
+}
+
+// ───────── LIGHTS ─────────
+let lightsState = [];
+async function renderLights() {
+  const c = document.getElementById('content');
+  c.innerHTML = '<div class="empty-note">Reading your lights…</div>';
+  const d = await api('/api/hue/lights');
+  if (!d.paired) return renderPairing();
+  lightsState = d.lights || [];
+  const canopyScenes = (await api('/api/hue/canopy-scenes')).scenes || [];
+
+  let html = '';
+
+  // Scenes section (Hue scenes + Canopy scenes).
+  if ((d.hue_scenes && d.hue_scenes.length) || canopyScenes.length) {
+    html += `<div class="section-label">Scenes</div><div class="scene-row">`;
+    for (const s of canopyScenes) html += `<div class="scene-btn canopy" data-canopy="${s.id}"><span class="ic">${esc(s.icon||'✦')}</span>${esc(s.name)}</div>`;
+    for (const s of (d.hue_scenes||[]).slice(0,12)) html += `<div class="scene-btn" data-scene="${s.id}" data-group="${s.group||'0'}"><span class="ic">🎬</span>${esc(s.name)}</div>`;
+    html += `</div>`;
+  }
+
+  // All-lights quick control.
+  html += `<div class="section-label" style="display:flex;justify-content:space-between;align-items:center">
+    <span>Lights${d.stale?'<span class="stale-tag">cached · bridge unreachable</span>':''}</span>
+    <span><button class="btn btn-ghost btn-sm" id="all-off">All off</button> <button class="btn btn-ghost btn-sm" id="all-on">All on</button></span>
+  </div>`;
+
+  if (lightsState.length === 0) {
+    html += `<div class="empty-note">No lights found. ${d.error?esc(d.error):'Make sure bulbs are powered and paired to your Bridge in the Hue app.'}</div>`;
+  } else {
+    html += `<div class="lights-grid">` + lightsState.map(lightCard).join('') + `</div>`;
+  }
+
+  // Create-a-scene affordance.
+  html += `<div class="section-label">Custom Scenes</div>
+    <div class="empty-note">Set your lights how you like them, then save the current state as a Canopy scene (Movie, Morning, etc.).</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <input id="scene-name" placeholder="Scene name (e.g. Movie)" style="flex:1;min-width:160px">
+      <button class="btn" id="save-scene">Save current as scene</button>
+    </div>`;
+
+  c.innerHTML = html;
+  wireLights(d);
+}
+
+function lightCard(l) {
+  const glow = hueToCss(l.hue, l.sat, l.bri);
+  return `<div class="light ${l.on?'on':''} ${l.reachable?'':'unreachable'}" data-id="${l.id}" style="--glow:${glow}">
+    <div class="light-head">
+      <div style="display:flex;align-items:center;gap:10px"><span class="light-glow"></span><span class="light-name">${esc(l.name)}</span></div>
+      <div class="tog ${l.on?'on':''}" data-toggle="${l.id}"></div>
+    </div>
+    ${l.bri!=null?`<div class="slider-row"><div class="slider-label"><span>Brightness</span><span>${Math.round((l.bri/254)*100)}%</span></div>
+      <input type="range" class="bri-track" min="1" max="254" value="${l.bri}" data-bri="${l.id}"></div>`:''}
+    ${l.supports_ct&&l.ct!=null?`<div class="slider-row"><div class="slider-label"><span>Warmth</span></div>
+      <input type="range" class="ct-track" min="153" max="500" value="${l.ct}" data-ct="${l.id}"></div>`:''}
+    ${l.supports_color?`<div class="swatches">${SWATCHES.map(s=>`<div class="swatch" style="background:${s.css}" data-swatch="${l.id}" data-spec='${JSON.stringify(s)}'></div>`).join('')}</div>`:''}
+  </div>`;
+}
+
+let debounce = {};
+function setLight(id, state, label) {
+  api(`/api/hue/lights/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(state) });
+}
+
+function wireLights(d) {
+  // Toggles.
+  document.querySelectorAll('[data-toggle]').forEach(t => t.onclick = () => {
+    const id = t.dataset.toggle; const on = !t.classList.contains('on');
+    t.classList.toggle('on', on);
+    t.closest('.light').classList.toggle('on', on);
+    setLight(id, { on });
+  });
+  // Brightness (debounced).
+  document.querySelectorAll('[data-bri]').forEach(s => s.oninput = () => {
+    const id = s.dataset.bri; const bri = parseInt(s.value);
+    clearTimeout(debounce['b'+id]);
+    debounce['b'+id] = setTimeout(() => setLight(id, { on: true, bri }), 120);
+  });
+  // Color temp.
+  document.querySelectorAll('[data-ct]').forEach(s => s.oninput = () => {
+    const id = s.dataset.ct; const ct = parseInt(s.value);
+    clearTimeout(debounce['c'+id]);
+    debounce['c'+id] = setTimeout(() => setLight(id, { on: true, ct }), 120);
+  });
+  // Color swatches.
+  document.querySelectorAll('[data-swatch]').forEach(sw => sw.onclick = () => {
+    const id = sw.dataset.swatch; const spec = JSON.parse(sw.dataset.spec);
+    const state = { on: true };
+    if (spec.hue != null) { state.hue = spec.hue; state.sat = spec.sat; }
+    else if (spec.ct != null) state.ct = spec.ct;
+    setLight(id, state);
+    const card = sw.closest('.light'); card.classList.add('on');
+    card.style.setProperty('--glow', spec.css);
+  });
+  // All on/off.
+  const allBtn = (on) => async () => {
+    await api('/api/hue/groups/0', { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ on }) });
+    toast(on?'All lights on':'All lights off'); setTimeout(renderLights, 400);
+  };
+  document.getElementById('all-on').onclick = allBtn(true);
+  document.getElementById('all-off').onclick = allBtn(false);
+  // Hue scenes.
+  document.querySelectorAll('[data-scene]').forEach(b => b.onclick = async () => {
+    await api(`/api/hue/scenes/${b.dataset.scene}/activate`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ group: b.dataset.group }) });
+    toast('Scene set'); setTimeout(renderLights, 400);
+  });
+  // Canopy scenes.
+  document.querySelectorAll('[data-canopy]').forEach(b => b.onclick = async () => {
+    await api(`/api/hue/canopy-scenes/${b.dataset.canopy}/run`, { method:'POST' });
+    toast('Scene set'); setTimeout(renderLights, 400);
+  });
+  // Save current state as a Canopy scene.
+  document.getElementById('save-scene').onclick = async () => {
+    const name = document.getElementById('scene-name').value.trim();
+    if (!name) { toast('Name the scene first'); return; }
+    const actions = lightsState.map(l => {
+      const a = { light_id: l.id, on: l.on };
+      if (l.on) { if (l.bri!=null) a.bri=l.bri; if (l.hue!=null){a.hue=l.hue;a.sat=l.sat;} else if (l.ct!=null) a.ct=l.ct; }
+      return a;
+    });
+    const r = await api('/api/hue/canopy-scenes', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name, actions }) });
+    if (r.ok) { toast(`Saved "${name}"`); renderLights(); }
+  };
+}
+
+init();
+</script>
+</body>
+</html>

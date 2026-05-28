@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · Insights</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg0:#040806; --g1:#0f2618; --g2:#163a22; --g3:#1e5430; --g4:#28703f; --g5:#34904f; --g6:#42b462; --g7:#5cd47a; --g8:#88e8a0;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444; --t5:#253028;
+  --r:#e05555; --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4;
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12); --glass-bd-bright:rgba(52,144,79,.22);
+  --blur:18px; --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body { min-height:100%; background:var(--bg0); color:var(--t1); font-family:'Outfit',sans-serif; font-weight:300; }
+body {
+  background:
+    radial-gradient(ellipse at 15% 8%, color-mix(in srgb, var(--g3) 28%, transparent), transparent 55%),
+    radial-gradient(ellipse at 85% 92%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,17,12,1), rgba(4,8,6,1));
+  min-height:100vh; padding-bottom:calc(var(--safe-bot) + 30px);
+}
+.serif { font-family:'Cormorant Garamond',Georgia,serif; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+
+.wrap { max-width:860px; margin:0 auto; padding:calc(var(--safe-top) + 64px) 16px 0; }
+.page-head { margin-bottom:18px; animation:fadeUp .5s ease both; }
+.page-kicker { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(40px,8vw,58px); font-weight:300; line-height:1; }
+
+.section-label { font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--t4); margin:24px 0 12px; }
+.card { background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur)); border:1px solid var(--glass-bd); border-radius:14px; padding:18px; margin-bottom:12px; animation:fadeUp .4s ease both; }
+.card h2 { font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-weight:400; margin-bottom:4px; }
+.card .sub { font-size:12px; color:var(--t3); margin-bottom:14px; line-height:1.5; }
+
+/* accumulating / empty state */
+.gather { text-align:center; padding:20px 10px; }
+.gather .ring { width:54px; height:54px; margin:0 auto 12px; border-radius:50%; border:2px solid var(--glass-bd); border-top-color:var(--g5); position:relative; }
+.gather .pct { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t3); }
+.gather .msg { font-size:13px; color:var(--t2); line-height:1.6; max-width:440px; margin:0 auto; }
+.progress { height:6px; border-radius:3px; background:rgba(52,144,79,.1); overflow:hidden; margin:14px auto; max-width:300px; }
+.progress-fill { height:100%; background:var(--g5); transition:width .6s; }
+
+/* correlations */
+.corr { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgba(52,144,79,.06); }
+.corr:last-child { border-bottom:none; }
+.corr-pair { flex:1; font-size:14px; }
+.corr-r { font-family:'JetBrains Mono',monospace; font-size:13px; padding:3px 10px; border-radius:100px; }
+.corr-pos { background:rgba(52,144,79,.14); color:var(--g7); }
+.corr-neg { background:rgba(224,85,85,.12); color:var(--r2); }
+.corr-strength { font-family:'JetBrains Mono',monospace; font-size:9px; text-transform:uppercase; letter-spacing:.08em; color:var(--t4); }
+
+/* on this day */
+.otd { padding:12px 0; border-bottom:1px solid rgba(52,144,79,.06); }
+.otd:last-child { border-bottom:none; }
+.otd-when { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--g6); }
+.otd-body { font-size:13.5px; color:var(--t2); margin-top:5px; line-height:1.6; }
+
+/* wrapped */
+.wrap-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; margin-top:6px; }
+.wstat { background:rgba(8,18,10,.4); border:1px solid var(--glass-bd); border-radius:12px; padding:14px; text-align:center; }
+.wstat-num { font-family:'Cormorant Garamond',Georgia,serif; font-size:34px; font-weight:600; line-height:1; }
+.wstat-lbl { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--t4); margin-top:6px; }
+.year-sel { font-family:'JetBrains Mono',monospace; font-size:12px; background:rgba(8,18,10,.6); border:1px solid var(--glass-bd); border-radius:8px; color:var(--t1); padding:6px 10px; }
+.preview-tag { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:9px; padding:2px 8px; border-radius:100px; background:rgba(196,160,53,.12); color:var(--gold); margin-left:8px; }
+.empty-note { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); padding:8px 0; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-kicker">Insights</div>
+    <div class="page-title">Patterns.</div>
+  </div>
+
+  <div class="section-label">Correlations</div>
+  <div class="card" id="corr-card"><div class="empty-note">Analyzing…</div></div>
+
+  <div class="section-label">On This Day</div>
+  <div class="card" id="otd-card"><div class="empty-note">Looking back…</div></div>
+
+  <div class="section-label" style="display:flex;justify-content:space-between;align-items:center">
+    <span>Canopy Wrapped</span>
+    <select class="year-sel" id="year-sel"></select>
+  </div>
+  <div class="card" id="wrapped-card"><div class="empty-note">Tallying…</div></div>
+</div>
+
+<script src="/nav.js"></script>
+<script>
+const esc = s => (s==null?'':String(s)).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+const api = u => fetch(u).then(r=>r.json());
+const fmtUSD = v => v==null?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v);
+
+// CORRELATIONS
+async function loadCorrelations() {
+  const d = await api('/api/insights/correlations');
+  const el = document.getElementById('corr-card');
+  if (!d.ready) {
+    const pct = Math.min(100, Math.round((d.days_have / d.days_needed) * 100));
+    el.innerHTML = `
+      <h2>Still gathering data</h2>
+      <div class="gather">
+        <div class="progress"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="pct">${d.days_have} / ${d.days_needed} days</div>
+        <div class="msg" style="margin-top:10px">${esc(d.note)}</div>
+      </div>`;
+    return;
+  }
+  if (!d.findings || d.findings.length === 0) {
+    el.innerHTML = `<h2>No strong patterns yet</h2><div class="sub">${esc(d.note||'')}</div>`;
+    return;
+  }
+  el.innerHTML = `<h2>What moves together</h2>
+    <div class="sub">Relationships across ${d.days_have} days of your data. Correlation isn't causation — these are patterns to notice, not laws.</div>
+    ${d.findings.map(f => `
+      <div class="corr">
+        <div class="corr-pair"><strong>${esc(f.a)}</strong> ${f.direction==='positive'?'rises with':'moves opposite to'} <strong>${esc(f.b)}</strong>
+          <div class="corr-strength">${f.strength} · ${f.n} days</div>
+        </div>
+        <span class="corr-r ${f.direction==='positive'?'corr-pos':'corr-neg'}">r ${f.r>0?'+':''}${f.r}</span>
+      </div>`).join('')}`;
+}
+
+// ON THIS DAY
+async function loadOnThisDay() {
+  const d = await api('/api/insights/on-this-day');
+  const el = document.getElementById('otd-card');
+  if (!d.entries || d.entries.length === 0) {
+    el.innerHTML = `<h2>Nothing to replay yet</h2><div class="gather"><div class="msg">${esc(d.note||'')}</div></div>`;
+    return;
+  }
+  el.innerHTML = `<h2>Where you were</h2>
+    ${d.entries.map(e => {
+      const s = e.snapshot; const bits = [];
+      if (s.networth != null) bits.push(`net worth was ${fmtUSD(s.networth)}`);
+      if (s.tasks_completed) bits.push(`you completed ${s.tasks_completed} task${s.tasks_completed>1?'s':''}`);
+      if (s.habits && s.habits.length) bits.push(`logged ${s.habits.slice(0,4).map(esc).join(', ')}`);
+      return `<div class="otd"><div class="otd-when">${esc(e.label)} · ${esc(e.date)}</div><div class="otd-body">${bits.join(' · ') || 'a quiet day'}.</div></div>`;
+    }).join('')}`;
+}
+
+// WRAPPED
+async function loadWrapped(year) {
+  const d = await api('/api/insights/wrapped?year=' + year);
+  const w = d.wrapped; const el = document.getElementById('wrapped-card');
+  const stats = [];
+  if (w.tasks_completed != null) stats.push([w.tasks_completed, 'tasks done']);
+  if (w.habit_logs != null) stats.push([w.habit_logs, 'habit logs']);
+  if (w.best_streak) stats.push([w.best_streak.days, `day streak · ${w.best_streak.name}`]);
+  if (w.networth_change != null) stats.push([(w.networth_change>=0?'+':'')+fmtUSD(w.networth_change), 'net worth Δ']);
+  if (w.networth_change_pct != null) stats.push([(w.networth_change_pct>=0?'+':'')+w.networth_change_pct.toFixed(0)+'%', 'growth']);
+  if (w.recipes_cooked) stats.push([w.recipes_cooked, 'recipes cooked']);
+  if (w.decisions_logged) stats.push([w.decisions_logged, 'decisions logged']);
+  if (w.milestones) stats.push([w.milestones, 'milestones']);
+  if (w.top_project) stats.push([w.top_project.count, `in ${w.top_project.name}`]);
+
+  el.innerHTML = `<h2>${w.year} in review${w.sparse?'<span class="preview-tag">preview</span>':''}</h2>
+    ${w.note?`<div class="sub">${esc(w.note)}</div>`:''}
+    <div class="wrap-grid">
+      ${stats.map(([n,l])=>`<div class="wstat"><div class="wstat-num">${n}</div><div class="wstat-lbl">${esc(l)}</div></div>`).join('') || '<div class="empty-note">No data for this year yet.</div>'}
+    </div>`;
+}
+
+// year selector
+const sel = document.getElementById('year-sel');
+const thisYear = new Date().getFullYear();
+for (let y = thisYear; y >= thisYear-2; y--) { const o=document.createElement('option'); o.value=y; o.textContent=y; sel.appendChild(o); }
+sel.value = thisYear;
+sel.addEventListener('change', () => loadWrapped(sel.value));
+
+loadCorrelations();
+loadOnThisDay();
+loadWrapped(thisYear);
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · News</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg0:#040806; --g3:#1e5430; --g4:#28703f; --g5:#34904f; --g6:#42b462; --g7:#5cd47a;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444;
+  --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4;
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12); --glass-bd-bright:rgba(52,144,79,.22);
+  --blur:18px; --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body { min-height:100%; background:var(--bg0); color:var(--t1); font-family:'Outfit',sans-serif; font-weight:300; }
+body {
+  background:
+    radial-gradient(ellipse at 15% 8%, rgba(30,84,48,.10), transparent 55%),
+    radial-gradient(ellipse at 85% 92%, rgba(20,60,35,.07), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,17,12,1), rgba(4,8,6,1));
+  min-height:100vh; padding-bottom:calc(var(--safe-bot) + 30px);
+}
+.serif { font-family:'Cormorant Garamond',Georgia,serif; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+
+.wrap { max-width:760px; margin:0 auto; padding:calc(var(--safe-top) + 64px) 18px 0; }
+.page-head { margin-bottom:16px; animation:fadeUp .5s ease both; }
+.page-kicker { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(40px,8vw,58px); font-weight:300; line-height:1; }
+
+.tabs { display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap; position:sticky; top:0; padding:8px 0; }
+.tab { padding:7px 14px; border-radius:100px; font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--glass); border:1px solid var(--glass-bd); color:var(--t3); cursor:pointer; transition:all .2s; letter-spacing:.04em; }
+.tab.active { background:var(--g3); color:#fff; border-color:var(--g4); }
+
+.news-list { display:flex; flex-direction:column; gap:10px; }
+.news-item {
+  display:block; padding:16px 18px; background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur));
+  border:1px solid var(--glass-bd); border-radius:13px; color:inherit; text-decoration:none; animation:fadeUp .35s ease both;
+  position:relative; overflow:hidden;
+}
+.news-item::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(92,212,122,.12),transparent); }
+.news-item:active { background:rgba(52,144,79,.07); }
+.ni-head { display:flex; align-items:center; gap:8px; margin-bottom:7px; flex-wrap:wrap; }
+.ni-source { font-family:'JetBrains Mono',monospace; font-size:8.5px; font-weight:500; padding:2px 8px; border-radius:100px; background:rgba(196,160,53,.08); color:var(--gold); border:1px solid rgba(196,160,53,.15); letter-spacing:.04em; text-transform:uppercase; }
+.ni-time { font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--t4); margin-left:auto; }
+.ni-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:19px; font-weight:400; line-height:1.32; color:var(--t1); }
+.ni-desc { font-size:12.5px; color:var(--t3); line-height:1.45; margin-top:7px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+.err { margin:14px 0; background:rgba(224,85,85,.08); border:1px solid rgba(224,85,85,.2); color:var(--r2); padding:12px 16px; border-radius:10px; font-family:'JetBrains Mono',monospace; font-size:12px; display:none; }
+.err.show { display:block; }
+.empty-note { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); padding:30px 0; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-kicker">News</div>
+    <div class="page-title">Headlines.</div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="err" id="err"></div>
+  <div class="news-list" id="list"><div class="empty-note">Loading…</div></div>
+</div>
+
+<script src="/nav.js"></script>
+<script>
+const CATEGORIES = [
+  { key:'', label:'All' },
+  { key:'financial', label:'Financial' },
+  { key:'world', label:'World' },
+  { key:'tech', label:'Tech' },
+  { key:'politics', label:'Politics' },
+];
+let active = '';
+
+function fmtRel(sec) {
+  if (!sec) return '';
+  const d = Math.floor(Date.now()/1000) - sec;
+  if (d < 3600) return Math.floor(d/60)+'m';
+  if (d < 86400) return Math.floor(d/3600)+'h';
+  return Math.floor(d/86400)+'d';
+}
+
+function renderTabs() {
+  document.getElementById('tabs').innerHTML = CATEGORIES.map(c =>
+    `<div class="tab ${active===c.key?'active':''}" data-k="${c.key}">${c.label}</div>`
+  ).join('');
+}
+
+async function load() {
+  try {
+    const url = active ? `/api/data/news?category=${active}&limit=40` : '/api/data/news?limit=40';
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    document.getElementById('err').classList.remove('show');
+    const list = document.getElementById('list');
+    if (!data.articles || data.articles.length === 0) { list.innerHTML = '<div class="empty-note">No headlines in this category yet.</div>'; return; }
+
+    // Dedupe by title.
+    const seen = new Set();
+    const articles = data.articles.filter(a => {
+      const k = (a.title||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,50);
+      if (seen.has(k)) return false; seen.add(k); return true;
+    });
+
+    list.innerHTML = articles.map(a => `
+      <a class="news-item" href="${a.url}" target="_blank" rel="noopener">
+        <div class="ni-head">
+          <span class="ni-source">${a.source||'Unknown'}</span>
+          <span class="ni-time">${fmtRel(a.published_at)}</span>
+        </div>
+        <div class="ni-title">${a.title}</div>
+        ${a.description?`<div class="ni-desc">${a.description}</div>`:''}
+      </a>`).join('');
+  } catch (err) {
+    const e = document.getElementById('err'); e.classList.add('show'); e.textContent = `News unreachable — ${err.message}`;
+  }
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  active = t.dataset.k; renderTabs(); load();
+});
+
+renderTabs(); load();
+setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>

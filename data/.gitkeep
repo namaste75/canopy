@@ -1,0 +1,3 @@
+# This folder holds your local SQLite database (canopy.db), created by
+# `npm run init-db`. The database itself is gitignored — only this
+# placeholder is committed so the folder exists in a fresh clone.

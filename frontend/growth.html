@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · Personal Growth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg0:#040806; --g3:#1e5430; --g4:#28703f; --g5:#34904f; --g6:#42b462; --g7:#5cd47a; --g8:#88e8a0;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444; --t5:#253028;
+  --r:#e05555; --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4;
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12); --glass-bd-bright:rgba(52,144,79,.22);
+  --blur:18px; --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body { min-height:100%; background:var(--bg0); color:var(--t1); font-family:'Outfit',sans-serif; font-weight:300; }
+body {
+  background:
+    radial-gradient(ellipse at 15% 8%, rgba(30,84,48,.10), transparent 55%),
+    radial-gradient(ellipse at 85% 92%, rgba(20,60,35,.07), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,17,12,1), rgba(4,8,6,1));
+  min-height:100vh; padding-bottom:calc(var(--safe-bot) + 90px);
+}
+.serif { font-family:'Cormorant Garamond',Georgia,serif; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+@keyframes pop { 0%{transform:scale(1);} 50%{transform:scale(1.12);} 100%{transform:scale(1);} }
+
+.wrap { max-width:760px; margin:0 auto; padding:calc(var(--safe-top) + 64px) 18px 0; }
+.page-head { margin-bottom:18px; animation:fadeUp .5s ease both; }
+.page-kicker { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(40px,8vw,58px); font-weight:300; line-height:1; }
+
+.today-banner {
+  background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur));
+  border:1px solid var(--glass-bd); border-radius:14px; padding:18px 20px; margin-bottom:20px;
+  display:flex; align-items:center; justify-content:space-between; animation:fadeUp .5s ease both;
+}
+.today-text { font-family:'Cormorant Garamond',Georgia,serif; font-size:20px; font-style:italic; color:var(--t2); }
+.today-frac { font-family:'Cormorant Garamond',Georgia,serif; font-size:36px; font-weight:500; }
+.today-frac .sep { color:var(--t4); font-weight:300; }
+
+.habits { display:flex; flex-direction:column; gap:10px; }
+.habit {
+  background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur));
+  border:1px solid var(--glass-bd); border-radius:14px; padding:16px 18px; animation:fadeUp .35s ease both;
+  position:relative; overflow:hidden;
+}
+.habit-top { display:flex; align-items:center; gap:14px; }
+.habit-info { flex:1; min-width:0; }
+.habit-name { font-size:15px; color:var(--t1); font-weight:400; }
+.habit-meta { display:flex; gap:10px; align-items:center; margin-top:5px; }
+.streak { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--gold); }
+.streak .flame { opacity:.9; }
+.rate { font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--t4); }
+
+/* check control */
+.check-btn {
+  width:30px; height:30px; border-radius:9px; border:1.5px solid var(--t4);
+  flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .2s; background:transparent;
+}
+.check-btn.on { background:var(--c, var(--g5)); border-color:var(--c, var(--g5)); animation:pop .3s ease; }
+.check-btn svg { width:16px; height:16px; stroke:#fff; stroke-width:3; fill:none; opacity:0; transition:opacity .2s; }
+.check-btn.on svg { opacity:1; }
+
+/* count control */
+.count-ctrl { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.count-step { width:30px; height:30px; border-radius:9px; border:1px solid var(--glass-bd); background:var(--glass); color:var(--t2); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; }
+.count-step:active { background:var(--g3); color:#fff; }
+.count-val { font-family:'Cormorant Garamond',Georgia,serif; min-width:54px; text-align:center; }
+.count-now { font-size:24px; font-weight:500; }
+.count-target { font-size:12px; color:var(--t4); }
+.count-now.met { color:var(--g7); }
+
+/* 14-day history strip */
+.hist { display:flex; gap:3px; margin-top:12px; }
+.hist-cell { flex:1; height:18px; border-radius:3px; background:rgba(52,144,79,.07); transition:background .2s; }
+.hist-cell.met { background:var(--c, var(--g5)); }
+.hist-cell.partial { background:rgba(52,144,79,.3); }
+.hist-cell.today { box-shadow:0 0 0 1.5px var(--t3); }
+
+/* add form */
+.add-section { margin:22px 0; animation:fadeUp .5s ease both; }
+.add-toggle { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--g6); cursor:pointer; letter-spacing:.06em; padding:8px 0; }
+.add-form { display:none; flex-direction:column; gap:8px; margin-top:10px; background:var(--glass); border:1px solid var(--glass-bd); border-radius:12px; padding:16px; }
+.add-form.show { display:flex; }
+.add-form input, .add-form select {
+  background:rgba(8,18,10,.6); border:1px solid var(--glass-bd); border-radius:9px;
+  padding:11px 13px; color:var(--t1); font-family:'Outfit',sans-serif; font-size:14px; outline:none;
+}
+.add-form .row { display:flex; gap:8px; }
+.add-form .row > * { flex:1; }
+.add-save { background:var(--g3); border:none; color:#fff; border-radius:9px; padding:11px; font-size:14px; cursor:pointer; }
+
+.habit-del { position:absolute; top:14px; right:16px; color:var(--t4); cursor:pointer; font-size:15px; opacity:.35; }
+.habit-del:active { opacity:1; color:var(--r2); }
+
+.export-fab {
+  position:fixed; bottom:calc(var(--safe-bot) + 20px); right:20px; z-index:40;
+  display:flex; align-items:center; gap:9px; padding:13px 18px; border-radius:100px;
+  background:var(--g3); border:1px solid var(--g5); color:#fff; text-decoration:none;
+  font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.06em;
+  box-shadow:0 8px 28px rgba(0,0,0,.4);
+}
+.empty-note { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); padding:20px 0; text-align:center; }
+.err { margin:14px 0; background:rgba(224,85,85,.08); border:1px solid rgba(224,85,85,.2); color:var(--r2); padding:12px 16px; border-radius:10px; font-family:'JetBrains Mono',monospace; font-size:12px; display:none; }
+.err.show { display:block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-kicker">Personal Growth</div>
+    <div class="page-title">Habits.</div>
+  </div>
+
+  <div class="err" id="err"></div>
+
+  <div class="today-banner" id="banner"></div>
+
+  <div class="habits" id="habits"><div class="empty-note">Loading…</div></div>
+
+  <div class="add-section">
+    <div class="add-toggle" id="add-toggle">+ Add a habit</div>
+    <div class="add-form" id="add-form">
+      <input id="h-name" placeholder="Habit name…" autocomplete="off">
+      <div class="row">
+        <select id="h-type">
+          <option value="check">Check (did it / didn't)</option>
+          <option value="count">Count (toward a target)</option>
+        </select>
+        <input id="h-target" type="number" placeholder="Target" style="display:none">
+      </div>
+      <div class="row">
+        <input id="h-unit" placeholder="Unit (glasses, hrs)" style="display:none">
+        <select id="h-color">
+          <option value="g6">Green</option>
+          <option value="bl">Blue</option>
+          <option value="gold">Gold</option>
+          <option value="g7">Bright green</option>
+        </select>
+      </div>
+      <button class="add-save" id="h-save">Add habit</button>
+    </div>
+  </div>
+</div>
+
+<a class="export-fab" href="/api/export/xlsx"><span>⤓</span><span>Export Excel</span></a>
+
+<script src="/nav.js"></script>
+<script>
+let habitsData = [];
+const CHECK_SVG = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+const cssColor = c => c && c.startsWith('#') ? c : `var(--${c||'g6'})`;
+
+function renderBanner(s) {
+  document.getElementById('banner').innerHTML = `
+    <div class="today-text">Today's habits</div>
+    <div class="today-frac"><span>${s.met_today}</span><span class="sep"> / </span><span>${s.total}</span></div>`;
+}
+
+function histStrip(history, color) {
+  return `<div class="hist">${history.map(d => {
+    const cls = d.met ? 'met' : (d.value != null && d.value > 0 ? 'partial' : '');
+    const today = d.date === history[history.length-1].date ? 'today' : '';
+    return `<div class="hist-cell ${cls} ${today}" style="--c:${cssColor(color)}" title="${d.date}: ${d.value ?? '—'}"></div>`;
+  }).join('')}</div>`;
+}
+
+function renderHabits(habits) {
+  const el = document.getElementById('habits');
+  if (!habits || habits.length === 0) { el.innerHTML = '<div class="empty-note">No habits yet. Add one below, or tell George.</div>'; return; }
+
+  el.innerHTML = habits.map(h => {
+    const color = cssColor(h.color);
+    const streakHtml = h.streak > 0 ? `<span class="streak"><span class="flame">▲</span> ${h.streak}d streak</span>` : '<span class="streak" style="color:var(--t4)">no streak</span>';
+    const rateHtml = `<span class="rate">${h.rate.pct}% · 30d</span>`;
+
+    let control;
+    if (h.type === 'check') {
+      control = `<div class="check-btn ${h.today_met?'on':''}" data-check="${h.id}" style="--c:${color}">${CHECK_SVG}</div>`;
+    } else {
+      const met = h.today_met ? 'met' : '';
+      control = `
+        <div class="count-ctrl">
+          <div class="count-step" data-dec="${h.id}">−</div>
+          <div class="count-val">
+            <div class="count-now ${met}">${h.today_value}</div>
+            <div class="count-target">/ ${h.target} ${h.unit||''}</div>
+          </div>
+          <div class="count-step" data-inc="${h.id}">+</div>
+        </div>`;
+    }
+
+    return `
+      <div class="habit">
+        <span class="habit-del" data-del="${h.id}">×</span>
+        <div class="habit-top">
+          <div class="habit-info">
+            <div class="habit-name">${h.name}</div>
+            <div class="habit-meta">${streakHtml}${rateHtml}</div>
+          </div>
+          ${control}
+        </div>
+        ${histStrip(h.history, h.color)}
+      </div>`;
+  }).join('');
+}
+
+async function load() {
+  try {
+    const resp = await fetch('/api/habits');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    habitsData = data.habits;
+    document.getElementById('err').classList.remove('show');
+    renderBanner(data.summary);
+    renderHabits(data.habits);
+  } catch (err) {
+    const e = document.getElementById('err'); e.classList.add('show'); e.textContent = `Habits unreachable — ${err.message}`;
+  }
+}
+
+async function checkHabit(id) {
+  const h = habitsData.find(x => x.id == id);
+  if (h) { h.today_met = !h.today_met; h.today_value = h.today_met ? 1 : 0; renderHabits(habitsData); }
+  try { await fetch(`/api/habits/${id}/check`, { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' }); await load(); }
+  catch { await load(); }
+}
+
+async function stepCount(id, delta) {
+  const h = habitsData.find(x => x.id == id);
+  if (h) { h.today_value = Math.max(0, (h.today_value||0) + delta); h.today_met = h.today_value >= h.target; renderHabits(habitsData); }
+  try { await fetch(`/api/habits/${id}/increment`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({delta}) }); await load(); }
+  catch { await load(); }
+}
+
+async function deleteHabit(id) {
+  if (!confirm('Remove this habit? (history is kept)')) return;
+  await fetch(`/api/habits/${id}`, { method:'DELETE' });
+  await load();
+}
+
+document.getElementById('habits').addEventListener('click', e => {
+  const c = e.target.closest('[data-check]'); if (c) return checkHabit(c.dataset.check);
+  const inc = e.target.closest('[data-inc]'); if (inc) return stepCount(inc.dataset.inc, 1);
+  const dec = e.target.closest('[data-dec]'); if (dec) return stepCount(dec.dataset.dec, -1);
+  const del = e.target.closest('[data-del]'); if (del) return deleteHabit(del.dataset.del);
+});
+
+// Add form.
+document.getElementById('add-toggle').addEventListener('click', () => {
+  document.getElementById('add-form').classList.toggle('show');
+});
+document.getElementById('h-type').addEventListener('change', e => {
+  const isCount = e.target.value === 'count';
+  document.getElementById('h-target').style.display = isCount ? '' : 'none';
+  document.getElementById('h-unit').style.display = isCount ? '' : 'none';
+});
+document.getElementById('h-save').addEventListener('click', async () => {
+  const name = document.getElementById('h-name').value.trim();
+  if (!name) return;
+  const type = document.getElementById('h-type').value;
+  const target = type === 'count' ? Number(document.getElementById('h-target').value) || 1 : null;
+  const unit = type === 'count' ? document.getElementById('h-unit').value : null;
+  const color = document.getElementById('h-color').value;
+  await fetch('/api/habits', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,type,target,unit,color}) });
+  document.getElementById('h-name').value = '';
+  document.getElementById('add-form').classList.remove('show');
+  await load();
+});
+
+load();
+setInterval(load, 60 * 1000);
+</script>
+</body>
+</html>

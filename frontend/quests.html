@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · Quests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg0:#040806; --g1:#0f2618; --g2:#163a22; --g3:#1e5430; --g4:#28703f; --g5:#34904f; --g6:#42b462; --g7:#5cd47a; --g8:#88e8a0;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444; --t5:#253028;
+  --r:#e05555; --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4;
+  --vit:#5cd47a; --intel:#4a90d4; --char:#c4a035; --wis:#9352c4; --disc:#e0894a;
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12); --glass-bd-bright:rgba(52,144,79,.22);
+  --blur:18px; --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body { min-height:100%; background:var(--bg0); color:var(--t1); font-family:'Outfit',sans-serif; font-weight:300; }
+body {
+  background:
+    radial-gradient(ellipse at 15% 5%, color-mix(in srgb, var(--g3) 26%, transparent), transparent 55%),
+    radial-gradient(ellipse at 85% 95%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,17,12,1), rgba(4,8,6,1));
+  min-height:100vh; padding-bottom:calc(var(--safe-bot) + 30px);
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+@keyframes xpPop { 0%{opacity:0;transform:translateY(0) scale(.8);} 30%{opacity:1;transform:translateY(-8px) scale(1.1);} 100%{opacity:0;transform:translateY(-28px) scale(1);} }
+@keyframes barGrow { from{transform:scaleX(var(--from,0));} to{transform:scaleX(var(--to,0));} }
+
+.wrap { max-width:760px; margin:0 auto; padding:calc(var(--safe-top) + 64px) 16px 0; }
+.page-head { margin-bottom:16px; animation:fadeUp .5s ease both; }
+.page-kicker { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(40px,8vw,58px); font-weight:300; line-height:1; }
+
+/* hero: level + XP */
+.hero { background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur)); border:1px solid var(--glass-bd); border-radius:16px; padding:18px 20px; margin-bottom:14px; animation:fadeUp .4s ease both; position:relative; overflow:hidden; }
+.hero-top { display:flex; align-items:baseline; justify-content:space-between; }
+.hero-level { font-family:'Cormorant Garamond',Georgia,serif; font-size:40px; font-weight:600; line-height:1; }
+.hero-level small { font-size:16px; color:var(--t3); font-weight:400; }
+.hero-xp { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--t3); text-align:right; }
+.xpbar { height:8px; border-radius:4px; background:rgba(52,144,79,.12); margin-top:12px; overflow:hidden; }
+.xpbar-fill { height:100%; background:linear-gradient(90deg,var(--g5),var(--g7)); border-radius:4px; transform-origin:left; transition:transform .6s cubic-bezier(.22,1,.36,1); }
+.hero-perks { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--gold); margin-top:8px; }
+
+/* skill chips */
+.skills { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.skill-chip { display:flex; align-items:center; gap:5px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t2); background:rgba(8,18,10,.4); border:1px solid var(--glass-bd); border-radius:100px; padding:5px 11px; }
+
+/* tabs */
+.tabs { display:flex; gap:8px; margin:18px 0 14px; }
+.tab { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.04em; padding:8px 15px; border-radius:100px; background:var(--glass); border:1px solid var(--glass-bd); color:var(--t3); cursor:pointer; }
+.tab.active { background:var(--g3); color:#fff; border-color:var(--g4); }
+
+.section-label { font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--t4); margin:18px 0 10px; display:flex; justify-content:space-between; align-items:center; }
+
+/* quest items */
+.quest { display:flex; align-items:center; gap:14px; background:var(--glass); border:1px solid var(--glass-bd); border-radius:13px; padding:14px 16px; margin-bottom:8px; cursor:pointer; transition:border-color .2s, background .2s, opacity .3s; position:relative; animation:fadeUp .3s ease both; }
+.quest:active { background:rgba(52,144,79,.08); }
+.quest.done { border-color:rgba(52,144,79,.3); }
+.quest.done .quest-name { color:var(--t3); text-decoration:line-through; text-decoration-color:var(--t4); }
+.check { width:26px; height:26px; border-radius:8px; border:2px solid var(--glass-bd-bright); flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+.quest.done .check { background:var(--g4); border-color:var(--g5); }
+.check svg { width:14px; height:14px; opacity:0; transition:opacity .2s; }
+.quest.done .check svg { opacity:1; }
+.quest-body { flex:1; min-width:0; }
+.quest-name { font-size:14.5px; line-height:1.3; }
+.quest-meta { font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--t4); margin-top:3px; display:flex; gap:8px; align-items:center; }
+.diff { padding:1px 6px; border-radius:100px; text-transform:uppercase; letter-spacing:.05em; }
+.diff-Easy { background:rgba(92,212,122,.12); color:var(--g7); }
+.diff-Medium { background:rgba(74,144,212,.14); color:var(--bl); }
+.diff-Hard { background:rgba(224,137,74,.14); color:var(--disc); }
+.diff-Epic { background:rgba(196,160,53,.16); color:var(--gold); }
+.quest-xp { font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--t3); flex-shrink:0; }
+.quest.done .quest-xp { color:var(--g7); }
+.skill-dot { width:7px; height:7px; border-radius:50%; display:inline-block; }
+
+.xp-float { position:absolute; right:18px; top:50%; font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:500; color:var(--g7); pointer-events:none; animation:xpPop 1s ease forwards; }
+
+.empty-note { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); padding:10px 0; line-height:1.6; }
+
+/* month grid */
+.grid-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px; }
+.grid-tbl { border-collapse:collapse; font-family:'JetBrains Mono',monospace; font-size:10px; }
+.grid-tbl th, .grid-tbl td { padding:0; text-align:center; }
+.grid-tbl .qname { text-align:left; padding-right:10px; white-space:nowrap; color:var(--t2); font-family:'Outfit',sans-serif; font-size:12px; position:sticky; left:0; background:var(--bg0); }
+.grid-day-h { color:var(--t4); width:18px; height:22px; font-size:9px; }
+.cell { width:18px; height:18px; }
+.cell-dot { width:11px; height:11px; border-radius:3px; margin:0 auto; background:rgba(52,144,79,.08); }
+.cell-dot.on { background:var(--g6); }
+.grid-controls { display:flex; align-items:center; gap:10px; }
+.grid-nav { font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--glass); border:1px solid var(--glass-bd); color:var(--t2); border-radius:8px; padding:5px 10px; cursor:pointer; }
+
+.toast { position:fixed; bottom:calc(var(--safe-bot) + 20px); left:50%; transform:translateX(-50%) translateY(80px); background:var(--g3); border:1px solid var(--g5); color:#fff; padding:11px 20px; border-radius:100px; font-size:13px; transition:transform .3s; z-index:100; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+
+/* sub-tabs */
+.subtabs { display:flex; align-items:center; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+.subtab { font-family:'JetBrains Mono',monospace; font-size:11px; padding:7px 12px; border-radius:100px; background:rgba(8,18,10,.4); border:1px solid var(--glass-bd); color:var(--t3); cursor:pointer; transition:all .2s; }
+.subtab.active { background:var(--g3); color:#fff; border-color:var(--g4); }
+.subtab-count { opacity:.6; margin-left:3px; }
+.edit-toggle { margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11px; padding:7px 12px; border-radius:100px; background:transparent; border:1px solid var(--glass-bd); color:var(--t3); cursor:pointer; transition:all .2s; }
+.edit-toggle.on { background:rgba(196,160,53,.14); border-color:rgba(196,160,53,.3); color:var(--gold); }
+.day-note { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--t4); margin-bottom:12px; }
+
+/* date stepper (back-dating) */
+.date-stepper { display:flex; align-items:center; gap:10px; margin-bottom:14px; padding:8px 12px; background:rgba(8,18,10,.4); border:1px solid var(--glass-bd); border-radius:11px; }
+.date-stepper.past { border-color:rgba(196,160,53,.28); background:rgba(196,160,53,.06); }
+.date-arrow { width:30px; height:30px; border-radius:8px; background:rgba(8,18,10,.5); border:1px solid var(--glass-bd); color:var(--t2); font-size:18px; line-height:1; cursor:pointer; flex-shrink:0; }
+.date-arrow:disabled { opacity:.3; cursor:default; }
+.date-label { flex:1; text-align:center; font-size:14px; color:var(--t1); }
+.backdate-tag { font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--gold); display:block; margin-top:2px; }
+.date-today { font-family:'JetBrains Mono',monospace; font-size:10px; padding:6px 10px; border-radius:8px; background:rgba(196,160,53,.14); border:1px solid rgba(196,160,53,.3); color:var(--gold); cursor:pointer; flex-shrink:0; }
+
+/* edit mode rows */
+.quest.edit { cursor:default; }
+.quest.edit:active { background:var(--glass); }
+.edit-actions { display:flex; gap:6px; flex-shrink:0; }
+.mini-btn { font-family:'JetBrains Mono',monospace; font-size:11px; padding:6px 10px; border-radius:8px; background:rgba(8,18,10,.5); border:1px solid var(--glass-bd); color:var(--t2); cursor:pointer; }
+.mini-btn.del { color:var(--r2); border-color:rgba(224,85,85,.2); }
+.add-quest { text-align:center; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--g7); padding:14px; border:1px dashed var(--glass-bd-bright); border-radius:13px; cursor:pointer; margin-top:4px; }
+.add-quest:active { background:rgba(52,144,79,.08); }
+
+/* quest form modal */
+.qf-bg { position:fixed; inset:0; background:rgba(2,5,3,.7); backdrop-filter:blur(6px); z-index:90; display:none; align-items:flex-end; justify-content:center; }
+.qf-bg.open { display:flex; }
+.qf { background:#0a140d; border:1px solid var(--glass-bd-bright); border-radius:18px 18px 0 0; max-width:600px; width:100%; padding:24px 20px calc(var(--safe-bot) + 24px); animation:fadeUp .25s ease both; }
+@media(min-width:600px){ .qf-bg{align-items:center;} .qf{border-radius:18px;} }
+.qf h2 { font-family:'Cormorant Garamond',Georgia,serif; font-size:26px; font-weight:500; margin-bottom:16px; }
+.qf label { font-size:11px; color:var(--t3); display:block; margin:12px 0 5px; }
+.qf input, .qf select { width:100%; background:rgba(8,18,10,.6); border:1px solid var(--glass-bd); border-radius:9px; padding:11px 13px; color:var(--t1); font-family:'Outfit',sans-serif; font-size:15px; outline:none; }
+.qf-actions { display:flex; gap:8px; margin-top:20px; }
+.qf-btn { flex:1; padding:13px; border-radius:11px; font-family:'Outfit',sans-serif; font-size:15px; cursor:pointer; border:none; }
+.qf-save { background:var(--g4); color:#fff; }
+.qf-cancel { background:transparent; border:1px solid var(--glass-bd); color:var(--t2); }
+
+/* streak flame on quest items */
+.streak-flame { margin-left:6px; color:var(--disc); font-family:'JetBrains Mono',monospace; }
+
+/* character panel */
+.emblem-wrap { display:flex; flex-direction:column; align-items:center; padding:8px 0 4px; margin-bottom:6px; }
+.emblem-svg { width:180px; height:184px; overflow:visible; }
+.emblem-caption { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.04em; color:var(--t3); margin-top:2px; }
+.em-core { transform-origin:90px 92px; animation:emBreathe 5.5s ease-in-out infinite; }
+.em-ring { transform-origin:90px 92px; }
+.em-ring-slow { animation:emSpin 60s linear infinite; }
+.em-ring-rev { animation:emSpin 42s linear infinite reverse; }
+.em-rays, .em-rays-gold { transform-origin:90px 92px; animation:emShimmer 4s ease-in-out infinite; }
+.em-rays-gold { animation-delay:.6s; }
+.em-crown { transform-origin:90px 92px; animation:emBreathe 5.5s ease-in-out infinite; }
+@keyframes emBreathe { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
+@keyframes emSpin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+@keyframes emShimmer { 0%,100%{opacity:.5;} 50%{opacity:.85;} }
+@media (prefers-reduced-motion: reduce) { .em-core,.em-ring,.em-rays,.em-rays-gold,.em-crown{animation:none;} }
+
+.card { background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur)); border:1px solid var(--glass-bd); border-radius:14px; padding:16px 18px; margin-bottom:10px; }
+.skill-row { margin-bottom:13px; }
+.skill-row:last-child { margin-bottom:0; }
+.skill-row-head { display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:6px; }
+.skill-pts { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--t3); }
+.skill-bar { height:7px; border-radius:4px; background:rgba(52,144,79,.1); overflow:hidden; }
+.skill-bar-fill { height:100%; border-radius:4px; transition:width .6s cubic-bezier(.22,1,.36,1); }
+.stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+@media(max-width:520px){ .stat-grid{grid-template-columns:repeat(2,1fr);} }
+.stat { text-align:center; }
+.stat-num { font-family:'Cormorant Garamond',Georgia,serif; font-size:30px; font-weight:600; line-height:1; }
+.stat-lbl { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--t4); margin-top:5px; }
+.streak-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(52,144,79,.06); font-size:13.5px; }
+.streak-row:last-child { border-bottom:none; }
+.streak-vals { font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--disc); }
+.streak-best { color:var(--t4); font-size:10px; }
+.milestone-ladder { display:flex; flex-direction:column; gap:0; }
+.milestone { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid rgba(52,144,79,.06); font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--t4); }
+.milestone:last-child { border-bottom:none; }
+.milestone.reached { color:var(--g7); }
+.milestone.reached span:first-child::before { content:'✓ '; }
+
+/* rewards */
+.reward-wallet { display:flex; flex-direction:column; align-items:center; background:var(--glass); border:1px solid rgba(196,160,53,.2); border-radius:16px; padding:18px; margin-bottom:14px; position:relative; }
+.wallet-avail { font-family:'Cormorant Garamond',Georgia,serif; font-size:44px; font-weight:600; line-height:1; color:var(--gold); }
+.wallet-unit { font-family:'Outfit',sans-serif; font-size:12px; color:var(--t3); margin-left:8px; font-weight:300; }
+.wallet-sub { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); margin-top:6px; }
+.reward-edit-toggle { position:absolute; top:14px; right:14px; font-family:'JetBrains Mono',monospace; font-size:11px; padding:6px 11px; border-radius:100px; background:transparent; border:1px solid var(--glass-bd); color:var(--t3); cursor:pointer; }
+.reward-edit-toggle.on { background:rgba(196,160,53,.14); border-color:rgba(196,160,53,.3); color:var(--gold); }
+.reward-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; }
+.reward { display:flex; align-items:center; gap:12px; background:var(--glass); border:1px solid var(--glass-bd); border-radius:13px; padding:13px 15px; transition:border-color .2s, opacity .2s; }
+.reward.ok { border-color:rgba(196,160,53,.22); }
+.reward.locked { opacity:.55; }
+.reward.claimed { opacity:.5; }
+.reward-ic { font-size:22px; flex-shrink:0; }
+.reward-body { flex:1; min-width:0; }
+.reward-name { font-size:14px; line-height:1.25; }
+.reward-desc { font-size:11.5px; color:var(--t3); margin-top:2px; line-height:1.4; }
+.reward-meta { font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--t4); margin-top:4px; }
+.claim-btn { flex-shrink:0; font-family:'JetBrains Mono',monospace; font-size:11px; padding:8px 13px; border-radius:9px; border:1px solid rgba(196,160,53,.3); background:rgba(196,160,53,.14); color:var(--gold); cursor:pointer; }
+.claim-btn:disabled { background:transparent; border-color:var(--glass-bd); color:var(--t4); cursor:default; }
+
+/* badges */
+.badge-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+.badge { background:var(--glass); border:1px solid var(--glass-bd); border-radius:13px; padding:14px 12px; text-align:center; transition:opacity .2s, border-color .2s; }
+.badge.earned { border-color:rgba(196,160,53,.3); }
+.badge.locked { opacity:.42; }
+.badge.manual { cursor:pointer; }
+.badge.manual.locked { border-style:dashed; }
+.badge-emoji { font-size:26px; line-height:1; margin-bottom:7px; }
+.badge.locked .badge-emoji { filter:grayscale(1); }
+.badge-name { font-size:12.5px; font-weight:500; line-height:1.2; }
+.badge-desc { font-size:10px; color:var(--t3); margin-top:4px; line-height:1.35; min-height:26px; }
+.badge-xp { font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--gold); margin-top:6px; }
+.badge.locked .badge-xp { color:var(--t4); }
+
+/* monthly bars */
+.mo-row { display:flex; align-items:center; gap:10px; padding:4px 0; }
+.mo-label { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--t3); width:32px; }
+.mo-bar { flex:1; height:8px; background:rgba(52,144,79,.1); border-radius:4px; overflow:hidden; }
+.mo-bar-fill { height:100%; background:linear-gradient(90deg,var(--g5),var(--g7)); border-radius:4px; }
+.mo-xp { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t2); width:40px; text-align:right; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-kicker">Quest System</div>
+    <div class="page-title">Today.</div>
+  </div>
+
+  <div class="hero" id="hero"><div class="empty-note">Loading your character…</div></div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="today">Today</div>
+    <div class="tab" data-tab="character">Character</div>
+    <div class="tab" data-tab="goals">Goals</div>
+    <div class="tab" data-tab="rewards">Rewards</div>
+    <div class="tab" data-tab="history">History</div>
+  </div>
+
+  <div id="panel-today"></div>
+  <div id="panel-character" style="display:none"></div>
+  <div id="panel-goals" style="display:none"></div>
+  <div id="panel-rewards" style="display:none"></div>
+  <div id="panel-history" style="display:none"></div>
+</div>
+<div class="qf-bg" id="quest-form-bg">
+  <div class="qf">
+    <h2 id="qf-title">New quest</h2>
+    <label>Quest name</label>
+    <input id="qf-name" placeholder="e.g. Meditate 10 minutes">
+    <label>Difficulty</label>
+    <select id="qf-diff"><option>Easy</option><option>Medium</option><option>Hard</option><option>Epic</option></select>
+    <label>Skill</label>
+    <select id="qf-skill"><option>Vitality</option><option>Intelligence</option><option>Charisma</option><option>Wisdom</option><option>Discipline</option></select>
+    <div id="qf-sched-row">
+      <label>Schedule (which days it appears)</label>
+      <select id="qf-sched"><option>All</option><option>Weekday</option><option>Mon-Thu</option><option>Mon-Sat</option><option>3-4x/wk</option></select>
+    </div>
+    <div class="qf-actions">
+      <button class="qf-btn qf-cancel" id="qf-cancel">Cancel</button>
+      <button class="qf-btn qf-save" id="qf-save">Save</button>
+    </div>
+  </div>
+</div>
+<div class="qf-bg" id="reward-form-bg">
+  <div class="qf">
+    <h2 id="rf-title">New reward</h2>
+    <label>Reward name</label>
+    <input id="rf-name" placeholder="e.g. Beach day">
+    <label>Description (optional)</label>
+    <input id="rf-desc" placeholder="A short note">
+    <label>Category</label>
+    <select id="rf-cat"><option>Recharge</option><option>Experiences</option><option>Stuff</option><option>Entertainment</option><option>Self-investment</option><option>Milestone</option></select>
+    <label>Cost (perk points)</label>
+    <input id="rf-cost" type="number" min="0" step="1" value="2">
+    <label>Icon (emoji)</label>
+    <input id="rf-icon" placeholder="🎁" value="🎁">
+    <label>Type</label>
+    <select id="rf-repeat"><option value="1">Repeatable</option><option value="0">One-time</option></select>
+    <div class="qf-actions">
+      <button class="qf-btn qf-cancel" id="rf-cancel">Cancel</button>
+      <button class="qf-btn qf-save" id="rf-save">Save</button>
+    </div>
+  </div>
+</div>
+<div class="qf-bg" id="goal-form-bg">
+  <div class="qf">
+    <h2 id="gf-title">New goal</h2>
+    <label>Goal</label>
+    <input id="gf-text" placeholder="e.g. Complete a 5K race">
+    <label>Period</label>
+    <select id="gf-period"><option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option><option>Annual</option></select>
+    <label>Category</label>
+    <select id="gf-cat"><option>Career</option><option>Financial</option><option>Health</option><option>Business</option><option>Personal</option></select>
+    <label>XP</label>
+    <input id="gf-xp" type="number" min="0" step="5" value="10">
+    <div class="qf-actions">
+      <button class="qf-btn qf-cancel" id="gf-cancel">Cancel</button>
+      <button class="qf-btn qf-save" id="gf-save">Save</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/nav.js"></script>
+<script>
+const esc = s => (s==null?'':String(s)).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+const api = (u,o) => fetch(u,o).then(r=>r.json());
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>';
+const SKILL_COLORS = { Vitality:'var(--vit)', Intelligence:'var(--intel)', Charisma:'var(--char)', Wisdom:'var(--wis)', Discipline:'var(--disc)' };
+
+let lastProgress = 0;
+function renderHero(t) {
+  const hero = document.getElementById('hero');
+  hero.innerHTML = `
+    <div class="hero-top">
+      <div class="hero-level">Lv ${t.level} <small>${t.total_xp} XP</small></div>
+      <div class="hero-xp">${t.xp_into_level} / ${Math.round(t.xp_for_next)}<br>to Lv ${t.level+1}</div>
+    </div>
+    <div class="xpbar"><div class="xpbar-fill" id="xpfill" style="transform:scaleX(${lastProgress/100})"></div></div>
+    ${t.perk_points>0?`<div class="hero-perks">✦ ${t.perk_points} perk point${t.perk_points>1?'s':''} earned</div>`:''}
+    <div class="skills">
+      ${t.skills.map(s=>`<span class="skill-chip"><span class="skill-dot" style="background:${SKILL_COLORS[s.name]||'var(--g6)'}"></span>${s.icon||''} ${s.name} ${s.points}</span>`).join('')}
+    </div>`;
+  // Animate the bar to the new value.
+  requestAnimationFrame(()=>{ const f=document.getElementById('xpfill'); if(f){ f.style.transform=`scaleX(${t.progress_pct/100})`; }});
+  lastProgress = t.progress_pct;
+}
+
+function questItem(q) {
+  const dot = `<span class="skill-dot" style="background:${SKILL_COLORS[q.skill]||'var(--g6)'}"></span>`;
+  const flame = (q.streak && q.streak >= 2) ? `<span class="streak-flame">🔥${q.streak}</span>` : '';
+  return `<div class="quest ${q.done?'done':''}" data-id="${q.id}">
+    <div class="check">${CHECK}</div>
+    <div class="quest-body">
+      <div class="quest-name">${esc(q.name)}</div>
+      <div class="quest-meta"><span class="diff diff-${q.difficulty}">${q.difficulty}</span> ${dot}${q.skill}${q.schedule&&q.schedule!=='All'?' · '+esc(q.schedule):''}${flame}</div>
+    </div>
+    <div class="quest-xp">+${q.base_xp}</div>
+  </div>`;
+}
+
+let todayData = null;
+let viewDate = null; // null = today; otherwise 'YYYY-MM-DD' for back-dating
+async function loadToday() {
+  const d = await api('/api/quests/today' + (viewDate ? `?date=${viewDate}` : ''));
+  todayData = d;
+  renderHero(d.totals);
+  renderTodayPanel();
+}
+
+let activeCadence = 'daily';
+let editMode = false;
+
+function localISO(dt) {
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+}
+
+function renderTodayPanel() {
+  const d = todayData;
+  const p = document.getElementById('panel-today');
+  const counts = {
+    daily: `${d.daily.filter(q=>q.done).length}/${d.daily.length}`,
+    weekly: `${d.weekly.filter(q=>q.done).length}/${d.weekly.length}`,
+    monthly: `${d.monthly.filter(q=>q.done).length}/${d.monthly.length}`,
+  };
+  const list = d[activeCadence] || [];
+  let html = `
+    <div class="subtabs">
+      ${['daily','weekly','monthly'].map(c=>`
+        <div class="subtab ${c===activeCadence?'active':''}" data-cad="${c}">
+          ${c[0].toUpperCase()+c.slice(1)} <span class="subtab-count">${counts[c]}</span>
+        </div>`).join('')}
+      <div class="edit-toggle ${editMode?'on':''}" id="edit-toggle">${editMode?'✓ done':'✎ edit'}</div>
+    </div>`;
+
+  // Date stepper (back-dating) — only for daily, not in edit mode.
+  if (activeCadence === 'daily' && !editMode) {
+    const dObj = new Date(d.date+'T00:00:00');
+    const label = d.is_today ? 'Today' : dObj.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric'});
+    const canForward = !d.is_today;
+    html += `<div class="date-stepper ${d.backdated?'past':''}">
+      <button class="date-arrow" id="date-prev" title="Previous day">‹</button>
+      <div class="date-label">${label}${d.backdated?' <span class="backdate-tag">logging past day</span>':''}</div>
+      <button class="date-arrow" id="date-next" ${canForward?'':'disabled'} title="Next day">›</button>
+      ${d.backdated?`<button class="date-today" id="date-today">today</button>`:''}
+    </div>`;
+  }
+
+  if (list.length === 0) {
+    html += `<div class="empty-note">${activeCadence==='daily'?'No daily quests scheduled for this day.':'No '+activeCadence+' quests yet.'}</div>`;
+  } else {
+    html += list.map(q => editMode ? questEditRow(q) : questItem(q)).join('');
+  }
+
+  if (editMode) {
+    html += `<div class="add-quest" id="add-quest-btn">＋ Add a ${activeCadence} quest</div>`;
+  }
+
+  p.innerHTML = html;
+  wireSubtabs();
+  if (editMode) wireEdit(); else wireQuests();
+}
+
+function wireSubtabs() {
+  document.querySelectorAll('.subtab[data-cad]').forEach(t => t.onclick = () => {
+    activeCadence = t.dataset.cad; renderTodayPanel();
+  });
+  document.getElementById('edit-toggle').onclick = () => { editMode = !editMode; renderTodayPanel(); };
+  const addBtn = document.getElementById('add-quest-btn');
+  if (addBtn) addBtn.onclick = () => openQuestForm(null);
+  // Date stepper.
+  const prev = document.getElementById('date-prev');
+  const next = document.getElementById('date-next');
+  const todayBtn = document.getElementById('date-today');
+  const stepDate = (delta) => {
+    const cur = new Date((viewDate || todayData.date) + 'T00:00:00');
+    cur.setDate(cur.getDate() + delta);
+    const todayStr = localISO(new Date());
+    const iso = localISO(cur);
+    // Clamp: not future, not older than limit.
+    const daysBack = Math.round((new Date(todayStr+'T12:00:00') - new Date(iso+'T12:00:00'))/86400000);
+    if (daysBack < 0 || daysBack > todayData.backdate_limit) return;
+    viewDate = iso === todayStr ? null : iso;
+    loadToday();
+  };
+  if (prev) prev.onclick = () => stepDate(-1);
+  if (next) next.onclick = () => stepDate(1);
+  if (todayBtn) todayBtn.onclick = () => { viewDate = null; loadToday(); };
+}
+
+function wireQuests() {
+  document.querySelectorAll('.quest[data-id]').forEach(el => el.onclick = async () => {
+    const id = el.dataset.id;
+    const wasDone = el.classList.contains('done');
+    el.classList.toggle('done');
+    const r = await api(`/api/quests/${id}/toggle`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(viewDate ? { date: viewDate } : {}) });
+    if (!r.ok) { el.classList.toggle('done'); return; }
+    if (r.done && !wasDone) {
+      const f = document.createElement('div'); f.className='xp-float'; f.textContent=`+${r.xp}`;
+      el.appendChild(f); setTimeout(()=>f.remove(), 1000);
+      // Streak milestone celebration.
+      if (r.bonuses && r.bonuses.length) {
+        const b = r.bonuses[r.bonuses.length-1];
+        setTimeout(()=>toast(`🔥 ${b.days}-day streak! +${b.xp} bonus XP`), 600);
+      }
+      // Badge unlock celebration.
+      if (r.badges_unlocked && r.badges_unlocked.length) {
+        const bg = r.badges_unlocked[r.badges_unlocked.length-1];
+        setTimeout(()=>toast(`🏆 Badge: ${bg.emoji} ${bg.name} (+${bg.xp_bonus} XP)`), r.bonuses&&r.bonuses.length?1400:600);
+      }
+    }
+    // Update the in-memory done state so subtab counts stay right without re-render.
+    const q = (todayData[activeCadence]||[]).find(x => x.id === id); if (q) { q.done = r.done; q.streak = r.streak; }
+    renderHero(r.totals);
+    const counts = {
+      daily: `${todayData.daily.filter(x=>x.done).length}/${todayData.daily.length}`,
+      weekly: `${todayData.weekly.filter(x=>x.done).length}/${todayData.weekly.length}`,
+      monthly: `${todayData.monthly.filter(x=>x.done).length}/${todayData.monthly.length}`,
+    };
+    document.querySelectorAll('.subtab[data-cad]').forEach(t => {
+      const c = t.querySelector('.subtab-count'); if (c) c.textContent = counts[t.dataset.cad];
+    });
+  });
+}
+
+// ───────── edit mode ─────────
+const SKILLS = ['Vitality','Intelligence','Charisma','Wisdom','Discipline'];
+const DIFFS = ['Easy','Medium','Hard','Epic'];
+const SCHEDULES = ['All','Weekday','Mon-Thu','Mon-Sat','3-4x/wk'];
+
+function questEditRow(q) {
+  const dot = `<span class="skill-dot" style="background:${SKILL_COLORS[q.skill]||'var(--g6)'}"></span>`;
+  return `<div class="quest edit" data-edit="${q.id}">
+    <div class="quest-body">
+      <div class="quest-name">${esc(q.name)}</div>
+      <div class="quest-meta"><span class="diff diff-${q.difficulty}">${q.difficulty}</span> ${dot}${q.skill}${q.schedule&&q.schedule!=='All'?' · '+esc(q.schedule):''} · +${q.base_xp}</div>
+    </div>
+    <div class="edit-actions">
+      <button class="mini-btn" data-edit-q="${q.id}">edit</button>
+      <button class="mini-btn del" data-del-q="${q.id}">✕</button>
+    </div>
+  </div>`;
+}
+
+function wireEdit() {
+  document.querySelectorAll('[data-edit-q]').forEach(b => b.onclick = () => {
+    const q = (todayData[activeCadence]||[]).find(x => x.id === b.dataset.editQ);
+    openQuestForm(q);
+  });
+  document.querySelectorAll('[data-del-q]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.delQ;
+    const q = (todayData[activeCadence]||[]).find(x => x.id === id);
+    if (!confirm(`Delete "${q?.name||id}"?\n\nYour past completions and the XP you earned from it stay intact — it just won't appear going forward.`)) return;
+    const r = await api(`/api/quests/${id}`, { method:'DELETE' });
+    if (r.ok) { toast('Quest removed'); await loadToday(); }
+  });
+}
+
+function openQuestForm(quest) {
+  const isEdit = !!quest;
+  const m = document.getElementById('quest-form-bg');
+  const cadence = isEdit ? quest.cadence : activeCadence;
+  m.querySelector('#qf-title').textContent = isEdit ? 'Edit quest' : `New ${cadence} quest`;
+  m.querySelector('#qf-name').value = isEdit ? quest.name : '';
+  m.querySelector('#qf-diff').value = isEdit ? quest.difficulty : 'Medium';
+  m.querySelector('#qf-skill').value = isEdit ? quest.skill : 'Discipline';
+  m.querySelector('#qf-sched').value = isEdit ? quest.schedule : 'All';
+  m.querySelector('#qf-sched-row').style.display = cadence === 'daily' ? '' : 'none';
+  m.dataset.editId = isEdit ? quest.id : '';
+  m.dataset.cadence = cadence;
+  m.classList.add('open');
+}
+
+async function saveQuestForm() {
+  const m = document.getElementById('quest-form-bg');
+  const name = m.querySelector('#qf-name').value.trim();
+  if (!name) { toast('Name it first'); return; }
+  const body = {
+    name,
+    difficulty: m.querySelector('#qf-diff').value,
+    skill: m.querySelector('#qf-skill').value,
+    schedule: m.querySelector('#qf-sched').value,
+    cadence: m.dataset.cadence,
+  };
+  const editId = m.dataset.editId;
+  let r;
+  if (editId) r = await api(`/api/quests/${editId}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  else r = await api('/api/quests', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  if (r.ok) {
+    m.classList.remove('open');
+    toast(editId ? 'Quest updated' : 'Quest added');
+    await loadToday();
+  } else { toast(r.error || 'Save failed'); }
+}
+let gridMonth = null;
+async function loadHistory(month) {
+  const p = document.getElementById('panel-history');
+  p.innerHTML = '<div class="empty-note">Loading history…</div>';
+  const d = await api('/api/quests/grid' + (month?`?month=${month}`:''));
+  gridMonth = d.month;
+  const [y,m] = d.month.split('-').map(Number);
+  const monthName = new Date(y, m-1, 1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  let html = `<div class="section-label" style="margin-top:0">
+    <span>Daily completion · ${esc(monthName)}</span>
+    <span class="grid-controls">
+      <button class="grid-nav" id="grid-prev">‹ prev</button>
+      <button class="grid-nav" id="grid-next">next ›</button>
+    </span></div>`;
+  if (!d.grid.length) { p.innerHTML = html + '<div class="empty-note">No daily quests to show.</div>'; return; }
+  html += `<div class="grid-wrap"><table class="grid-tbl"><thead><tr><th class="qname"></th>`;
+  for (let i=1;i<=d.days_in_month;i++) html += `<th class="grid-day-h">${i}</th>`;
+  html += `</tr></thead><tbody>`;
+  for (const row of d.grid) {
+    html += `<tr><td class="qname">${esc(row.name.length>26?row.name.slice(0,24)+'…':row.name)}</td>`;
+    html += row.days.map(on=>`<td class="cell"><div class="cell-dot ${on?'on':''}"></div></td>`).join('');
+    html += `</tr>`;
+  }
+  html += `<tr><td class="qname" style="color:var(--t4);font-size:10px">DONE</td>`;
+  html += d.day_totals.map(n=>`<td class="cell" style="color:${n>0?'var(--g6)':'var(--t5)'};font-size:9px">${n||''}</td>`).join('');
+  html += `</tr></tbody></table></div>`;
+  html += `<div class="empty-note">Read-only history. Log today's quests in the Today tab.</div>`;
+  p.innerHTML = html;
+  document.getElementById('grid-prev').onclick = () => { const [yy,mm]=gridMonth.split('-').map(Number); const pd=new Date(yy,mm-2,1); loadHistory(`${pd.getFullYear()}-${String(pd.getMonth()+1).padStart(2,'0')}`); };
+  document.getElementById('grid-next').onclick = () => { const [yy,mm]=gridMonth.split('-').map(Number); const nd=new Date(yy,mm,1); loadHistory(`${nd.getFullYear()}-${String(nd.getMonth()+1).padStart(2,'0')}`); };
+}
+
+// tabs
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  const tab = t.dataset.tab;
+  document.getElementById('panel-today').style.display = tab==='today'?'':'none';
+  document.getElementById('panel-character').style.display = tab==='character'?'':'none';
+  document.getElementById('panel-goals').style.display = tab==='goals'?'':'none';
+  document.getElementById('panel-rewards').style.display = tab==='rewards'?'':'none';
+  document.getElementById('panel-history').style.display = tab==='history'?'':'none';
+  if (tab==='history' && !gridMonth) loadHistory();
+  if (tab==='character') loadCharacter();
+  if (tab==='goals') loadGoals();
+  if (tab==='rewards') loadRewards();
+});
+
+// ───────── living emblem (Option A) ─────────
+const EMBLEM_SKILL_ORDER = ['Vitality','Intelligence','Charisma','Wisdom','Discipline'];
+const EMBLEM_COLORS = { Vitality:'#5cd47a', Intelligence:'#4a90d4', Charisma:'#c4a035', Wisdom:'#9352c4', Discipline:'#e0894a' };
+
+function emblemStage(level) {
+  if (level >= 40) return 'radiant';
+  if (level >= 25) return 'ascendant';
+  if (level >= 15) return 'flourishing';
+  if (level >= 8) return 'forming';
+  if (level >= 3) return 'sprouting';
+  return 'a seed';
+}
+
+function buildEmblem(t) {
+  const level = t.level;
+  const skills = EMBLEM_SKILL_ORDER.map(n => {
+    const s = (t.skills || []).find(x => x.name === n);
+    return { name: n, points: s ? s.points : 0, color: EMBLEM_COLORS[n] };
+  });
+  const totalPts = skills.reduce((a, s) => a + s.points, 0);
+
+  // Core radius grows with level (gently, capped).
+  const core = Math.min(20 + level * 0.7, 42);
+  // How "developed" the emblem is, 0..1, for rings/rays/accents.
+  const dev = Math.min(level / 40, 1);
+
+  const cx = 90, cy = 92;
+  let svg = `<svg viewBox="0 0 180 184" class="emblem-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your character emblem at level ${level}">`;
+
+  // Outer aura rings (appear progressively).
+  if (level >= 12) svg += `<circle class="em-ring em-ring-slow" cx="${cx}" cy="${cy}" r="${core + 22 + dev * 14}" fill="none" stroke="#28703f" stroke-width="1" opacity="${0.35 + dev * 0.2}"/>`;
+  if (level >= 20) svg += `<circle class="em-ring em-ring-rev" cx="${cx}" cy="${cy}" r="${core + 14 + dev * 10}" fill="none" stroke="#34904f" stroke-width="0.8" stroke-dasharray="3 5" opacity="0.7"/>`;
+  if (level >= 32) svg += `<circle class="em-ring em-ring-slow" cx="${cx}" cy="${cy}" r="${core + 30 + dev * 12}" fill="none" stroke="#c4a035" stroke-width="0.7" opacity="0.45"/>`;
+
+  // Rays at the cardinal/diagonal points (appear at L8+, more at L20+).
+  if (level >= 8) {
+    const rayR1 = core + 8, rayR2 = core + 14 + dev * 8;
+    const angles = level >= 20 ? [0,45,90,135,180,225,270,315] : [0,90,180,270];
+    svg += `<g class="em-rays" stroke="#42b462" stroke-width="1.5" opacity="${0.4 + dev * 0.3}">`;
+    for (const a of angles) {
+      const rad = a * Math.PI / 180;
+      svg += `<line x1="${cx + Math.cos(rad)*rayR1}" y1="${cy + Math.sin(rad)*rayR1}" x2="${cx + Math.cos(rad)*rayR2}" y2="${cy + Math.sin(rad)*rayR2}"/>`;
+    }
+    svg += `</g>`;
+    // Gold secondary rays at high level.
+    if (level >= 32) {
+      svg += `<g class="em-rays-gold" stroke="#c4a035" stroke-width="1" opacity="0.5">`;
+      for (const a of [22,67,112,157,202,247,292,337]) {
+        const rad = a * Math.PI / 180;
+        svg += `<line x1="${cx + Math.cos(rad)*(rayR1+4)}" y1="${cy + Math.sin(rad)*(rayR1+4)}" x2="${cx + Math.cos(rad)*(rayR2+8)}" y2="${cy + Math.sin(rad)*(rayR2+8)}"/>`;
+      }
+      svg += `</g>`;
+    }
+  }
+
+  // The breathing core group.
+  svg += `<g class="em-core">`;
+  // Core disc.
+  const coreStroke = level >= 40 ? '#5cd47a' : level >= 20 ? '#42b462' : '#34904f';
+  svg += `<circle cx="${cx}" cy="${cy}" r="${core}" fill="#0f2618" stroke="${coreStroke}" stroke-width="${level>=40?2:1.5}"/>`;
+
+  // Five skill facets — each sized to its share of total skill points.
+  // At zero points, all facets are equal & small (a balanced seed).
+  if (totalPts > 0 || level >= 1) {
+    const baseLen = core * 0.5;
+    skills.forEach((s, i) => {
+      const share = totalPts > 0 ? s.points / totalPts : 0.2; // equal if no data yet
+      // Facet length scales with share (relative balance) — min floor so all are visible.
+      const len = baseLen + share * core * 1.4;
+      const angle = (-90 + i * 72) * Math.PI / 180; // 5 facets, pentagon
+      const tipX = cx + Math.cos(angle) * len;
+      const tipY = cy + Math.sin(angle) * len;
+      // Base width perpendicular to the spike.
+      const w = 5 + share * 10;
+      const baseAngle1 = angle + Math.PI/2, baseAngle2 = angle - Math.PI/2;
+      const b1x = cx + Math.cos(baseAngle1) * w, b1y = cy + Math.sin(baseAngle1) * w;
+      const b2x = cx + Math.cos(baseAngle2) * w, b2y = cy + Math.sin(baseAngle2) * w;
+      const op = totalPts > 0 ? (0.55 + share * 0.45) : 0.4;
+      svg += `<path d="M${tipX.toFixed(1)},${tipY.toFixed(1)} L${b1x.toFixed(1)},${b1y.toFixed(1)} L${b2x.toFixed(1)},${b2y.toFixed(1)} Z" fill="${s.color}" opacity="${op.toFixed(2)}"><title>${s.name}: ${s.points} pts</title></path>`;
+    });
+  }
+
+  // Inner glow nucleus.
+  const nuc = Math.min(6 + level * 0.2, 13);
+  svg += `<circle cx="${cx}" cy="${cy}" r="${nuc}" fill="#88e8a0"/>`;
+  if (level >= 20) svg += `<circle cx="${cx}" cy="${cy}" r="${nuc*0.45}" fill="#fff"/>`;
+  svg += `</g>`; // end core
+
+  // Crown point at very high level.
+  if (level >= 40) {
+    svg += `<path class="em-crown" d="M${cx-7},${cy-core-6} L${cx},${cy-core-16} L${cx+7},${cy-core-6} Z" fill="#c4a035" opacity="0.9"/>`;
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
+async function loadCharacter() {
+  const p = document.getElementById('panel-character');
+  p.innerHTML = '<div class="empty-note">Reading your character sheet…</div>';
+  const [d, badgeData, analytics] = await Promise.all([
+    api('/api/quests/character'),
+    api('/api/quests/badges'),
+    api('/api/quests/analytics'),
+  ]);
+  const t = d.totals;
+  const maxSkill = Math.max(1, ...t.skills.map(s=>s.points));
+
+  let html = '';
+  // Living emblem — grows with level, facets sized to skill balance.
+  html += `<div class="emblem-wrap">${buildEmblem(t)}
+    <div class="emblem-caption">Level ${t.level} · ${emblemStage(t.level)}</div>
+  </div>`;
+  // Skill tree
+  html += `<div class="section-label" style="margin-top:0">Skill Tree</div>`;
+  html += `<div class="card">`;
+  html += t.skills.map(s => {
+    const pct = Math.round((s.points / maxSkill) * 100);
+    return `<div class="skill-row">
+      <div class="skill-row-head"><span>${s.icon||''} ${s.name}</span><span class="skill-pts">${s.points} pts</span></div>
+      <div class="skill-bar"><div class="skill-bar-fill" style="width:${pct}%;background:${SKILL_COLORS[s.name]||'var(--g6)'}"></div></div>
+    </div>`;
+  }).join('');
+  html += `</div>`;
+
+  // Progression
+  html += `<div class="section-label">Progression</div>`;
+  html += `<div class="card stat-grid">
+    <div class="stat"><div class="stat-num">${t.level}</div><div class="stat-lbl">Level</div></div>
+    <div class="stat"><div class="stat-num">${t.total_xp}</div><div class="stat-lbl">Total XP</div></div>
+    <div class="stat"><div class="stat-num">${t.perk_points_available != null ? t.perk_points_available : t.perk_points}</div><div class="stat-lbl">Perk Pts</div></div>
+    <div class="stat"><div class="stat-num">${d.streak_xp}</div><div class="stat-lbl">Streak XP</div></div>
+  </div>`;
+
+  // Badges
+  html += `<div class="section-label">Badges<span style="color:var(--t4);font-weight:400;text-transform:none;letter-spacing:0;font-family:'JetBrains Mono',monospace">${badgeData.earned}/${badgeData.total}</span></div>`;
+  html += `<div class="badge-grid">`;
+  html += badgeData.badges.map(b => `
+    <div class="badge ${b.unlocked?'earned':'locked'} ${b.manual?'manual':''}" ${b.manual?`data-badge="${b.id}"`:''} title="${esc(b.description||'')}${b.manual?' · tap to mark earned':''}">
+      <div class="badge-emoji">${b.emoji}</div>
+      <div class="badge-name">${esc(b.name)}</div>
+      <div class="badge-desc">${esc(b.description||'')}</div>
+      <div class="badge-xp">${b.unlocked?'✓ earned':'+'+b.xp_bonus+' XP'}</div>
+    </div>`).join('');
+  html += `</div>`;
+
+  // Streaks
+  html += `<div class="section-label">Streaks${d.next_milestone?`<span style="color:var(--t4);font-weight:400;text-transform:none;letter-spacing:0;font-family:'JetBrains Mono',monospace">next: ${d.next_milestone.days}d → +${d.next_milestone.xp} XP</span>`:''}</div>`;
+  const active = d.streaks.filter(s=>s.current>0);
+  if (active.length === 0) {
+    html += `<div class="empty-note">No active streaks yet. Complete a daily quest two days running and it'll show here — hit 7 days for your first bonus (+${d.milestones[0].xp} XP).</div>`;
+  } else {
+    html += `<div class="card">` + active.map(s => `
+      <div class="streak-row">
+        <span class="streak-name">${esc(s.name.length>30?s.name.slice(0,28)+'…':s.name)}</span>
+        <span class="streak-vals">🔥 ${s.current}${s.best>s.current?` <span class="streak-best">best ${s.best}</span>`:''}</span>
+      </div>`).join('') + `</div>`;
+  }
+  html += `<div class="section-label">Streak Rewards</div>`;
+  html += `<div class="card milestone-ladder">` + d.milestones.map(m => {
+    const reached = d.top_streak >= m.days;
+    return `<div class="milestone ${reached?'reached':''}"><span>${m.days} days</span><span>+${m.xp} XP</span></div>`;
+  }).join('') + `</div>`;
+
+  // Analytics
+  html += `<div class="section-label">Analytics</div>`;
+  html += `<div class="card stat-grid">
+    <div class="stat"><div class="stat-num">${analytics.daily_completions}</div><div class="stat-lbl">Quests Done</div></div>
+    <div class="stat"><div class="stat-num">${analytics.tracking_days}</div><div class="stat-lbl">Days Tracked</div></div>
+    <div class="stat"><div class="stat-num">${analytics.perfect_days}</div><div class="stat-lbl">Perfect Days</div></div>
+    <div class="stat"><div class="stat-num">${analytics.best_streak}</div><div class="stat-lbl">Best Streak</div></div>
+    <div class="stat"><div class="stat-num">${analytics.goals_done}</div><div class="stat-lbl">Goals Done</div></div>
+    <div class="stat"><div class="stat-num">${analytics.badges_earned}</div><div class="stat-lbl">Badges</div></div>
+  </div>`;
+  if (analytics.monthly && analytics.monthly.length) {
+    const maxMo = Math.max(...analytics.monthly.map(m=>m.xp), 1);
+    html += `<div class="card"><div class="skill-row-head" style="margin-bottom:10px"><span style="font-size:12px;color:var(--t3)">Monthly XP</span></div>`;
+    html += analytics.monthly.map(m => {
+      const [y,mo]=m.mo.split('-'); const label=new Date(y,mo-1,1).toLocaleDateString('en-US',{month:'short'});
+      return `<div class="mo-row"><span class="mo-label">${label}</span><div class="mo-bar"><div class="mo-bar-fill" style="width:${Math.round((m.xp/maxMo)*100)}%"></div></div><span class="mo-xp">${Math.round(m.xp)}</span></div>`;
+    }).join('');
+    html += `</div>`;
+  }
+
+  p.innerHTML = html;
+  // Manual badge toggle.
+  document.querySelectorAll('[data-badge]').forEach(el => el.onclick = async () => {
+    const r = await api(`/api/quests/badges/${el.dataset.badge}/toggle`, { method:'POST' });
+    if (r.ok) { toast(r.unlocked?'Badge earned 🏆':'Badge un-marked'); loadCharacter(); }
+  });
+}
+
+// ───────── goals (Stage 3) ─────────
+let goalEdit = false;
+let goalsData = null;
+let activeGoalPeriod = null; // set to current quarter on first load
+const GOAL_CATS = ['Career','Financial','Health','Business','Personal'];
+const GOAL_PERIODS = ['Q1','Q2','Q3','Q4','Annual'];
+function currentQuarter() {
+  const m = new Date().getMonth(); // 0-11
+  return 'Q' + (Math.floor(m/3) + 1);
+}
+async function loadGoals() {
+  const p = document.getElementById('panel-goals');
+  p.innerHTML = '<div class="empty-note">Loading goals…</div>';
+  goalsData = await api('/api/quests/goals');
+  if (activeGoalPeriod === null) {
+    // Land on the current quarter if it has goals, else the first group.
+    const cq = currentQuarter();
+    activeGoalPeriod = goalsData.groups.some(g=>g.period===cq) ? cq : (goalsData.groups[0]?.period || 'Q1');
+  }
+  renderGoals();
+}
+function renderGoals() {
+  const p = document.getElementById('panel-goals');
+  // Build period pills in canonical order, with counts.
+  const byPeriod = {};
+  for (const g of goalsData.groups) byPeriod[g.period] = g;
+  const periodsPresent = GOAL_PERIODS.filter(pr => byPeriod[pr]);
+  // Make sure active period exists.
+  if (!byPeriod[activeGoalPeriod]) activeGoalPeriod = periodsPresent[0];
+
+  let html = `<div class="subtabs">
+    ${periodsPresent.map(pr => {
+      const g = byPeriod[pr];
+      return `<div class="subtab ${pr===activeGoalPeriod?'active':''}" data-period="${pr}">${pr} <span class="subtab-count">${g.done}/${g.total}</span></div>`;
+    }).join('')}
+    <div class="edit-toggle ${goalEdit?'on':''}" id="goal-edit-toggle">${goalEdit?'✓ done':'✎ edit'}</div>
+  </div>`;
+
+  const grp = byPeriod[activeGoalPeriod];
+  if (grp) {
+    html += grp.goals.map(g => goalRow(g)).join('');
+  }
+  if (goalEdit) html += `<div class="add-quest" id="add-goal-btn" style="margin-top:8px">＋ Add a goal to ${activeGoalPeriod}</div>`;
+  p.innerHTML = html;
+  wireGoals();
+}
+function goalRow(g) {
+  if (goalEdit) {
+    return `<div class="quest edit" data-grow="${g.id}">
+      <div class="quest-body"><div class="quest-name">${esc(g.goal)}</div>
+        <div class="quest-meta">${g.period} · ${esc(g.category||'')} · +${g.xp} XP</div></div>
+      <div class="edit-actions"><button class="mini-btn" data-edit-g="${g.id}">edit</button><button class="mini-btn del" data-del-g="${g.id}">✕</button></div>
+    </div>`;
+  }
+  return `<div class="quest ${g.done?'done':''}" data-gtoggle="${g.id}">
+    <div class="check">${CHECK}</div>
+    <div class="quest-body"><div class="quest-name">${esc(g.goal)}</div>
+      <div class="quest-meta">${esc(g.category||'')}</div></div>
+    <div class="quest-xp">+${g.xp}</div>
+  </div>`;
+}
+function wireGoals() {
+  document.querySelectorAll('.subtab[data-period]').forEach(t => t.onclick = () => { activeGoalPeriod = t.dataset.period; renderGoals(); });
+  document.getElementById('goal-edit-toggle').onclick = () => { goalEdit=!goalEdit; renderGoals(); };
+  const add = document.getElementById('add-goal-btn'); if (add) add.onclick = () => openGoalForm(null);
+  document.querySelectorAll('[data-gtoggle]').forEach(el => el.onclick = async () => {
+    const id = el.dataset.gtoggle;
+    el.classList.toggle('done');
+    const r = await api(`/api/quests/goals/${id}/toggle`, { method:'POST' });
+    if (!r.ok) { el.classList.toggle('done'); return; }
+    if (r.done) {
+      const f = document.createElement('div'); f.className='xp-float'; f.style.position='absolute'; f.style.right='18px';
+      f.textContent=`+${r.xp}`; el.style.position='relative'; el.appendChild(f); setTimeout(()=>f.remove(),1000);
+      if (r.badges_unlocked && r.badges_unlocked.length) { const b=r.badges_unlocked[r.badges_unlocked.length-1]; setTimeout(()=>toast(`🏆 Badge: ${b.emoji} ${b.name} (+${b.xp_bonus} XP)`),600); }
+    }
+    // Update counts in the active group + pill without full reload.
+    const grp = goalsData.groups.find(x=>x.period===activeGoalPeriod);
+    if (grp) { const goal = grp.goals.find(x=>x.id==id); if (goal) { goal.done = r.done?1:0; grp.done = grp.goals.filter(x=>x.done).length; } }
+    const pill = document.querySelector(`.subtab[data-period="${activeGoalPeriod}"] .subtab-count`);
+    if (pill && grp) pill.textContent = `${grp.done}/${grp.total}`;
+  });
+  document.querySelectorAll('[data-edit-g]').forEach(b => b.onclick = () => {
+    let goal=null; for (const grp of goalsData.groups) { const f=grp.goals.find(x=>x.id==b.dataset.editG); if (f){goal=f;break;} }
+    openGoalForm(goal);
+  });
+  document.querySelectorAll('[data-del-g]').forEach(b => b.onclick = async () => {
+    if (!confirm('Delete this goal? If it was done, the XP you earned stays.')) return;
+    const r = await api(`/api/quests/goals/${b.dataset.delG}`, { method:'DELETE' });
+    if (r.ok) { toast('Goal removed'); loadGoals(); }
+  });
+}
+function openGoalForm(goal) {
+  const isEdit=!!goal; const m=document.getElementById('goal-form-bg');
+  m.querySelector('#gf-title').textContent = isEdit?'Edit goal':'New goal';
+  m.querySelector('#gf-text').value = isEdit?goal.goal:'';
+  m.querySelector('#gf-period').value = isEdit?goal.period:activeGoalPeriod;
+  m.querySelector('#gf-cat').value = isEdit?(goal.category||'Personal'):'Personal';
+  m.querySelector('#gf-xp').value = isEdit?goal.xp:10;
+  m.dataset.editId = isEdit?goal.id:'';
+  m.classList.add('open');
+}
+async function saveGoalForm() {
+  const m=document.getElementById('goal-form-bg');
+  const text=m.querySelector('#gf-text').value.trim();
+  if (!text) { toast('Enter the goal first'); return; }
+  const body={ goal:text, period:m.querySelector('#gf-period').value, category:m.querySelector('#gf-cat').value, xp:Number(m.querySelector('#gf-xp').value) };
+  const editId=m.dataset.editId;
+  const r = editId
+    ? await api(`/api/quests/goals/${editId}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })
+    : await api('/api/quests/goals', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  if (r.ok) { m.classList.remove('open'); toast(editId?'Goal updated':'Goal added'); loadGoals(); }
+  else toast(r.error || 'Save failed');
+}
+
+// ───────── rewards (C24) ─────────
+let rewardEdit = false;
+let rewardsData = null;
+async function loadRewards() {
+  const p = document.getElementById('panel-rewards');
+  p.innerHTML = '<div class="empty-note">Loading the reward shop…</div>';
+  rewardsData = await api('/api/quests/rewards');
+  renderRewards();
+}
+function renderRewards() {
+  const d = rewardsData;
+  const p = document.getElementById('panel-rewards');
+  let html = `
+    <div class="reward-wallet">
+      <div class="wallet-avail">${d.available}<span class="wallet-unit">perk pts available</span></div>
+      <div class="wallet-sub">${d.earned} earned · ${d.spent} spent</div>
+      <div class="reward-edit-toggle ${rewardEdit?'on':''}" id="reward-edit-toggle">${rewardEdit?'✓ done':'✎ edit'}</div>
+    </div>`;
+  if (d.available === 0 && !rewardEdit) {
+    html += `<div class="empty-note">No perk points to spend yet — you earn 1 per level. Keep completing quests; your first reward is close. Browse the catalog below in the meantime.</div>`;
+  }
+  for (const cat of d.categories) {
+    const items = d.rewards.filter(r => r.category === cat);
+    if (!items.length) continue;
+    html += `<div class="section-label">${cat}</div><div class="reward-grid">${items.map(rewardCard).join('')}</div>`;
+  }
+  if (rewardEdit) html += `<div class="add-quest" id="add-reward-btn" style="margin-top:14px">＋ Add a reward</div>`;
+  p.innerHTML = html;
+  wireRewards();
+}
+function rewardCard(r) {
+  if (rewardEdit) {
+    return `<div class="reward edit" data-rid="${r.id}">
+      <span class="reward-ic">${r.icon}</span>
+      <div class="reward-body"><div class="reward-name">${esc(r.name)}</div>
+        <div class="reward-meta">${r.cost} pts · ${r.repeatable?'repeatable':'one-time'}</div></div>
+      <div class="edit-actions"><button class="mini-btn" data-edit-r="${r.id}">edit</button><button class="mini-btn del" data-del-r="${r.id}">✕</button></div>
+    </div>`;
+  }
+  const state = r.claimed_out ? 'claimed' : r.affordable ? 'ok' : 'locked';
+  return `<div class="reward ${state}" data-rid="${r.id}">
+    <span class="reward-ic">${r.icon}</span>
+    <div class="reward-body">
+      <div class="reward-name">${esc(r.name)}</div>
+      ${r.description?`<div class="reward-desc">${esc(r.description)}</div>`:''}
+      <div class="reward-meta">${r.cost} pts${r.claims>0?` · claimed ${r.claims}×`:''}${!r.repeatable?' · one-time':''}</div>
+    </div>
+    <button class="claim-btn" data-claim="${r.id}" ${state!=='ok'?'disabled':''}>${r.claimed_out?'claimed':r.affordable?'claim':'locked'}</button>
+  </div>`;
+}
+function wireRewards() {
+  document.getElementById('reward-edit-toggle').onclick = () => { rewardEdit=!rewardEdit; renderRewards(); };
+  const add = document.getElementById('add-reward-btn'); if (add) add.onclick = () => openRewardForm(null);
+  document.querySelectorAll('[data-claim]').forEach(b => b.onclick = async (e) => {
+    e.stopPropagation();
+    const r = await api(`/api/quests/rewards/${b.dataset.claim}/claim`, { method:'POST' });
+    if (r.ok) { toast(`🎁 Claimed: ${r.claimed} (−${r.cost} pts)`); loadRewards(); }
+    else toast(r.error || 'Could not claim');
+  });
+  document.querySelectorAll('[data-edit-r]').forEach(b => b.onclick = () => openRewardForm(rewardsData.rewards.find(x => x.id == b.dataset.editR)));
+  document.querySelectorAll('[data-del-r]').forEach(b => b.onclick = async () => {
+    const r = rewardsData.rewards.find(x => x.id == b.dataset.delR);
+    if (!confirm(`Delete reward "${r?.name}"? Past claims and the points they spent stay as they are.`)) return;
+    const res = await api(`/api/quests/rewards/${b.dataset.delR}`, { method:'DELETE' });
+    if (res.ok) { toast('Reward removed'); loadRewards(); }
+  });
+}
+function openRewardForm(reward) {
+  const isEdit = !!reward;
+  const m = document.getElementById('reward-form-bg');
+  m.querySelector('#rf-title').textContent = isEdit ? 'Edit reward' : 'New reward';
+  m.querySelector('#rf-name').value = isEdit ? reward.name : '';
+  m.querySelector('#rf-desc').value = isEdit ? (reward.description||'') : '';
+  m.querySelector('#rf-cat').value = isEdit ? reward.category : 'Recharge';
+  m.querySelector('#rf-cost').value = isEdit ? reward.cost : 2;
+  m.querySelector('#rf-icon').value = isEdit ? reward.icon : '🎁';
+  m.querySelector('#rf-repeat').value = isEdit ? (reward.repeatable?'1':'0') : '1';
+  m.dataset.editId = isEdit ? reward.id : '';
+  m.classList.add('open');
+}
+async function saveRewardForm() {
+  const m = document.getElementById('reward-form-bg');
+  const name = m.querySelector('#rf-name').value.trim();
+  if (!name) { toast('Name it first'); return; }
+  const body = {
+    name, description: m.querySelector('#rf-desc').value.trim(),
+    category: m.querySelector('#rf-cat').value, cost: Number(m.querySelector('#rf-cost').value),
+    icon: m.querySelector('#rf-icon').value.trim() || '🎁', repeatable: m.querySelector('#rf-repeat').value === '1',
+  };
+  const editId = m.dataset.editId;
+  const r = editId
+    ? await api(`/api/quests/rewards/${editId}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })
+    : await api('/api/quests/rewards', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+  if (r.ok) { m.classList.remove('open'); toast(editId?'Reward updated':'Reward added'); loadRewards(); }
+  else toast(r.error || 'Save failed');
+}
+
+// quest form buttons
+document.getElementById('qf-save').onclick = saveQuestForm;
+document.getElementById('qf-cancel').onclick = () => document.getElementById('quest-form-bg').classList.remove('open');
+document.getElementById('quest-form-bg').addEventListener('click', e => { if (e.target.id==='quest-form-bg') e.currentTarget.classList.remove('open'); });
+// reward form buttons
+document.getElementById('rf-save').onclick = saveRewardForm;
+document.getElementById('rf-cancel').onclick = () => document.getElementById('reward-form-bg').classList.remove('open');
+document.getElementById('reward-form-bg').addEventListener('click', e => { if (e.target.id==='reward-form-bg') e.currentTarget.classList.remove('open'); });
+// goal form buttons
+document.getElementById('gf-save').onclick = saveGoalForm;
+document.getElementById('gf-cancel').onclick = () => document.getElementById('goal-form-bg').classList.remove('open');
+document.getElementById('goal-form-bg').addEventListener('click', e => { if (e.target.id==='goal-form-bg') e.currentTarget.classList.remove('open'); });
+
+loadToday();
+</script>
+
+</body>
+</html>

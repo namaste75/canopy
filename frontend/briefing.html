@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · Morning Briefing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg0:#040806; --bg1:#060b08; --bg2:#0a110c;
+  --g1:#0f2618; --g2:#163a22; --g3:#1e5430; --g4:#28703f;
+  --g5:#34904f; --g6:#42b462; --g7:#5cd47a; --g8:#88e8a0;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444;
+  --r:#e05555; --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4;
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12);
+  --glass-bd-bright:rgba(52,144,79,.22);
+  --blur:18px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg0);
+  color: var(--t1);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 15% 10%, rgba(30,84,48,.12), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(20,60,35,.08), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,17,12,1), rgba(4,8,6,1));
+}
+
+.serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.pos { color: var(--g7); }
+.neg { color: var(--r2); }
+.neu { color: var(--gold); }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes pulseDot { 0%,100% { opacity:.9; } 50% { opacity:.4; } }
+@keyframes shimmer { 0% { background-position:-200% 0; } 100% { background-position:200% 0; } }
+
+/* ───────── shell ───────── */
+
+.app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bot);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--t3);
+}
+
+.header .brand { color: var(--t2); }
+.header .close {
+  color: var(--t3);
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid var(--glass-bd);
+  border-radius: 100px;
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.header .close:active { background: rgba(52,144,79,.2); }
+
+/* ───────── panels ───────── */
+
+.stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.panels {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.panels.dragging { transition: none; }
+
+.panel {
+  flex: 0 0 100vw;
+  width: 100vw;
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px 20px 24px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.panel::-webkit-scrollbar { display: none; }
+
+.panel-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--t4);
+  margin-bottom: 6px;
+}
+
+.panel-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(34px, 8.5vw, 44px);
+  font-weight: 300;
+  line-height: 1.05;
+  color: var(--t1);
+  margin-bottom: 18px;
+  letter-spacing: 0.005em;
+}
+
+/* glass card */
+.card {
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  border: 1px solid var(--glass-bd);
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.5s ease both;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(92,212,122,.14), transparent);
+}
+.card-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--t3);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 7px;
+}
+.card-label .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--g6);
+  box-shadow: 0 0 6px rgba(66,180,98,.4);
+}
+
+/* ── Panel 1 — Weather ── */
+
+.weather-main {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.weather-temp {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(80px, 22vw, 108px);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--t1);
+}
+.weather-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+}
+.weather-cond {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--t2);
+}
+.weather-hl {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--t3);
+  letter-spacing: 0.05em;
+}
+
+.weather-row {
+  display: flex; justify-content: space-between;
+  padding: 7px 0;
+  font-size: 13px;
+  color: var(--t2);
+  border-bottom: 1px dashed rgba(52,144,79,.08);
+}
+.weather-row:last-child { border: none; }
+.weather-row .k { color: var(--t3); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.weather-row .v { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--t1); }
+
+.hourly {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+}
+.hour {
+  text-align: center;
+  padding: 8px 2px;
+  border-radius: 8px;
+  background: rgba(8,18,10,.4);
+  border: 1px solid rgba(52,144,79,.06);
+}
+.hour-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  color: var(--t3);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.hour-temp {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 17px;
+  color: var(--t1);
+  line-height: 1;
+}
+.hour-rain {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--bl);
+  margin-top: 3px;
+  min-height: 11px;
+}
+
+/* ── Panel 2 — Market ── */
+
+.market-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.future-card {
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  border: 1px solid var(--glass-bd);
+  border-radius: 12px;
+  padding: 14px 14px 12px;
+  animation: fadeUp 0.5s ease both;
+}
+.future-sym {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--t3);
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.future-name {
+  font-size: 10px;
+  color: var(--t4);
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+.future-price {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--t1);
+  margin-bottom: 4px;
+}
+.future-change {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sentiment {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 17.5px;
+  line-height: 1.45;
+  color: var(--t2);
+  padding: 18px 4px 4px;
+  border-top: 1px solid var(--glass-bd);
+  margin-top: 4px;
+}
+.sentiment-label {
+  font-family: 'Outfit', sans-serif;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--t3);
+  margin-bottom: 8px;
+  display: flex; align-items: center; gap: 7px;
+}
+.sentiment-label .ai-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--bl);
+  box-shadow: 0 0 6px rgba(74,144,212,.4);
+}
+
+.sentiment-empty {
+  font-family: 'JetBrains Mono', monospace;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--t4);
+  letter-spacing: 0.06em;
+}
+
+/* ── Panel 3 — Portfolio ── */
+
+.portfolio-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.portfolio-total {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(40px, 11vw, 52px);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--t1);
+}
+.portfolio-change {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  padding-bottom: 6px;
+}
+.portfolio-pnl-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--t3);
+  letter-spacing: 0.05em;
+  margin-bottom: 20px;
+}
+
+.mover {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--glass);
+  border: 1px solid var(--glass-bd);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.mover-sym {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--t1);
+  letter-spacing: 0.04em;
+  width: 56px;
+}
+.mover-mid {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.mover-name {
+  font-size: 11px;
+  color: var(--t3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 38vw;
+}
+.mover-price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--t2);
+}
+.mover-right {
+  text-align: right;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.mover-change {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+}
+.mover-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+}
+
+/* ── news panels (financial, world) ── */
+
+.news-item {
+  display: block;
+  padding: 14px 16px;
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  border: 1px solid var(--glass-bd);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  color: inherit;
+  text-decoration: none;
+  animation: fadeUp 0.4s ease both;
+  position: relative;
+  overflow: hidden;
+}
+.news-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(92,212,122,.12), transparent);
+}
+.news-item:active { background: rgba(52,144,79,.08); }
+
+.news-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.news-source-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: rgba(196,160,53,.08);
+  color: var(--gold);
+  border: 1px solid rgba(196,160,53,.15);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.news-tag-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: rgba(74,144,212,.08);
+  color: var(--bl);
+  border: 1px solid rgba(74,144,212,.18);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.news-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  color: var(--t4);
+  margin-left: auto;
+  letter-spacing: 0.04em;
+}
+.news-headline {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.32;
+  color: var(--t1);
+  letter-spacing: 0.005em;
+}
+.news-desc {
+  font-size: 12px;
+  color: var(--t3);
+  line-height: 1.45;
+  margin-top: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.curation-note {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--t4);
+  margin-top: 4px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.curation-note .ai-dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--bl);
+  box-shadow: 0 0 5px rgba(74,144,212,.4);
+}
+
+/* ── sports panel ── */
+
+.sport-card {
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+  border: 1px solid var(--glass-bd);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  position: relative;
+  overflow: hidden;
+  animation: fadeUp 0.4s ease both;
+}
+.sport-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(92,212,122,.12), transparent);
+}
+.sport-card.primary { border-color: rgba(52,144,79,.28); }
+
+.sport-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.sport-team {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--t1);
+}
+.sport-league {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--t4);
+  padding: 2px 8px;
+  border: 1px solid var(--glass-bd);
+  border-radius: 100px;
+}
+
+.sport-game {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+.sport-game-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--t4);
+  margin-bottom: 4px;
+}
+.sport-matchup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+.sport-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sport-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--t2);
+}
+.sport-side.mine { color: var(--t1); font-weight: 500; }
+.sport-abbr {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--t3);
+  width: 38px;
+}
+.sport-side.mine .sport-abbr { color: var(--g7); }
+.sport-score {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--t2);
+}
+.sport-side.mine .sport-score { color: var(--t1); }
+.sport-score.win { color: var(--g7); }
+.sport-score.loss { color: var(--r2); }
+
+.sport-result-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 100px;
+  letter-spacing: 0.08em;
+}
+.sport-result-badge.w { background: rgba(52,144,79,.16); color: var(--g7); border: 1px solid rgba(52,144,79,.22); }
+.sport-result-badge.l { background: rgba(224,85,85,.12); color: var(--r2); border: 1px solid rgba(224,85,85,.18); }
+.sport-result-badge.t { background: rgba(196,160,53,.10); color: var(--gold); border: 1px solid rgba(196,160,53,.16); }
+.sport-result-badge.live { background: rgba(224,85,85,.16); color: var(--r2); border: 1px solid rgba(224,85,85,.22); animation: pulse 1.5s ease infinite; }
+
+.sport-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--t3);
+  letter-spacing: 0.03em;
+}
+.sport-next {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--t3);
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 1px dashed rgba(52,144,79,.08);
+}
+.sport-next .next-team { color: var(--t2); }
+.sport-event-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16px;
+  color: var(--t1);
+  font-style: italic;
+}
+.sport-event-summary {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--t3);
+  margin-top: 4px;
+  letter-spacing: 0.02em;
+}
+.sport-empty-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--t4);
+  letter-spacing: 0.03em;
+  padding: 4px 0;
+}
+
+/* ── empty/error states ── */
+
+.empty {
+  text-align: center;
+  padding: 36px 20px;
+  color: var(--t4);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  line-height: 1.7;
+}
+.empty .serif {
+  display: block;
+  font-style: italic;
+  font-size: 18px;
+  color: var(--t3);
+  margin-bottom: 10px;
+}
+
+/* ───────── nav ───────── */
+
+.progress-rail {
+  height: 2px;
+  background: rgba(52,144,79,.08);
+  margin: 0 20px;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--g4), var(--g6));
+  width: 0;
+  transition: width 0.1s linear;
+}
+.progress-fill.paused { opacity: 0.3; }
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px 10px;
+  gap: 16px;
+}
+.dots {
+  display: flex;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--t4);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+.dot.active {
+  background: var(--g6);
+  width: 22px;
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(66,180,98,.4);
+}
+
+.pause-pill {
+  display: none;
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 13px;
+  background: rgba(196,160,53,.15);
+  border: 1px solid rgba(196,160,53,.3);
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  pointer-events: none;
+}
+.pause-pill.show { display: block; }
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="header">
+    <span class="brand">Canopy · Morning Briefing</span>
+    <a href="/?nobriefing=1" class="close">close</a>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="pause-pill" id="pause-pill">paused</div>
+    <div class="panels" id="panels">
+      <section class="panel" id="panel-0"></section>
+      <section class="panel" id="panel-1"></section>
+      <section class="panel" id="panel-2"></section>
+      <section class="panel" id="panel-3"></section>
+      <section class="panel" id="panel-4"></section>
+      <section class="panel" id="panel-5"></section>
+    </div>
+  </div>
+
+  <div class="progress-rail"><div class="progress-fill" id="progress"></div></div>
+  <nav class="nav">
+    <div class="dots" id="dots">
+      <div class="dot active" data-i="0"></div>
+      <div class="dot" data-i="1"></div>
+      <div class="dot" data-i="2"></div>
+      <div class="dot" data-i="3"></div>
+      <div class="dot" data-i="4"></div>
+      <div class="dot" data-i="5"></div>
+    </div>
+  </nav>
+</div>
+
+<script>
+// =========== state ===========
+let PANEL_COUNT = 6;   // recomputed from visible panels if a briefing config is set
+const ADVANCE_MS = 10_000;
+const TICK_MS = 100;
+
+let current = 0;
+let paused = false;
+let elapsed = 0;
+let tickHandle = null;
+let data = null;
+let sportsData = null;
+let touchStartX = null;
+let touchCurrentX = null;
+let dragging = false;
+
+// =========== fetch ===========
+
+async function fetchBriefing() {
+  const resp = await fetch('/api/briefing');
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  return await resp.json();
+}
+
+async function fetchSports() {
+  try {
+    const resp = await fetch('/api/sports');
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch {
+    return null;
+  }
+}
+
+// =========== formatters ===========
+
+const fmtTemp = v => v == null ? '—' : `${Math.round(v)}°`;
+const fmtUSD = v => v == null ? '—' : new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', maximumFractionDigits:0 }).format(v);
+const fmtUSDSmall = v => v == null ? '—' : new Intl.NumberFormat('en-US', { style:'currency', currency:'USD', minimumFractionDigits:2, maximumFractionDigits:2 }).format(v);
+const fmtSigned = (v, digits=2) => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(digits);
+const fmtPct = v => v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+const cls = v => v == null ? 'neu' : v >= 0 ? 'pos' : 'neg';
+
+function fmtHour(ts) {
+  const d = new Date(ts * 1000);
+  const h = d.getHours();
+  if (h === 0) return '12a';
+  if (h < 12) return `${h}a`;
+  if (h === 12) return '12p';
+  return `${h-12}p`;
+}
+
+// =========== render ===========
+
+function renderWeather(p) {
+  const el = document.getElementById('panel-0');
+  if (!p.current) {
+    el.innerHTML = `
+      <div class="panel-num">01 / 06</div>
+      <div class="panel-title">${p.greeting}.</div>
+      <div class="empty">
+        <span class="serif">Weather is still waking up.</span>
+        OpenWeatherMap keys activate within the hour of creation.
+        If the API key was added recently, give it a few more minutes.
+      </div>`;
+    return;
+  }
+  const c = p.current;
+  el.innerHTML = `
+    <div class="panel-num">01 / 06 · ${p.location || 'Local'}</div>
+    <div class="panel-title">${p.greeting}.</div>
+
+    <div class="card">
+      <div class="weather-main">
+        <div class="weather-temp">${fmtTemp(c.temp_f)}</div>
+        <div class="weather-meta">
+          <div class="weather-cond">${c.description || c.conditions || ''}</div>
+          <div class="weather-hl">FEELS ${fmtTemp(c.feels_like_f)} · H ${fmtTemp(c.high_f)} · L ${fmtTemp(c.low_f)}</div>
+        </div>
+      </div>
+      <div class="weather-row"><span class="k">Humidity</span><span class="v">${c.humidity ?? '—'}%</span></div>
+      <div class="weather-row"><span class="k">Wind</span><span class="v">${c.wind_mph != null ? c.wind_mph.toFixed(0) : '—'} mph ${c.wind_dir || ''}</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="dot"></span>Next 9 hours</div>
+      <div class="hourly">
+        ${p.hourly.map(h => `
+          <div class="hour">
+            <div class="hour-time">${fmtHour(h.hour_ts)}</div>
+            <div class="hour-temp">${fmtTemp(h.temp_f)}</div>
+            <div class="hour-rain">${h.rain_chance > 10 ? h.rain_chance + '%' : ''}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderMarket(p) {
+  const el = document.getElementById('panel-1');
+  if (!p.futures || p.futures.length === 0) {
+    el.innerHTML = `
+      <div class="panel-num">02 / 06</div>
+      <div class="panel-title">Market.</div>
+      <div class="empty">
+        <span class="serif">Market quotes haven't landed yet.</span>
+        Trigger the market fetcher: curl http://localhost:3000/api/run/market
+      </div>`;
+    return;
+  }
+
+  const sentiment = p.sentiment?.content;
+  el.innerHTML = `
+    <div class="panel-num">02 / 06</div>
+    <div class="panel-title">Market.</div>
+
+    <div class="market-grid">
+      ${p.futures.map(f => `
+        <div class="future-card">
+          <div class="future-sym">${f.symbol}</div>
+          <div class="future-name">${(f.name || '').substring(0, 30)}</div>
+          <div class="future-price">${fmtUSDSmall(f.price)}</div>
+          <div class="future-change ${cls(f.change_pct)}">${fmtPct(f.change_pct)}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <div class="sentiment-label"><span class="ai-dot"></span>Sentiment · drafted by George</div>
+      ${sentiment
+        ? `<div class="sentiment">${sentiment}</div>`
+        : `<div class="sentiment-empty">${
+            p.sentiment?.reason === 'no_api_key' ? 'ANTHROPIC_API_KEY not set in .env' :
+            p.sentiment?.reason === 'no_data' ? 'no quotes available to summarize yet' :
+            p.sentiment?.reason === 'error' ? `error: ${p.sentiment.error || 'unknown'}` :
+            'no sentiment available'
+          }</div>`}
+    </div>
+  `;
+}
+
+function renderPortfolio(p) {
+  const el = document.getElementById('panel-2');
+  if (!p.positions || p.positions.length === 0) {
+    el.innerHTML = `
+      <div class="panel-num">03 / 06</div>
+      <div class="panel-title">Portfolio.</div>
+      <div class="empty">
+        <span class="serif">No positions seeded.</span>
+        Run npm run init-db again to seed the sample portfolio.
+      </div>`;
+    return;
+  }
+
+  const day = p.daily_change;
+  const dayPct = p.total_value > 0 ? (day / (p.total_value - day)) * 100 : null;
+
+  el.innerHTML = `
+    <div class="panel-num">03 / 06</div>
+    <div class="panel-title">Portfolio.</div>
+
+    <div class="card">
+      <div class="card-label"><span class="dot"></span>Total value</div>
+      <div class="portfolio-headline">
+        <div class="portfolio-total">${fmtUSD(p.total_value)}</div>
+        <div class="portfolio-change ${cls(day)}">${fmtSigned(day, 0) && day != null ? (day >= 0 ? '+' : '') + fmtUSD(Math.abs(day)).replace('$','$') : '—'} ${dayPct != null ? `(${fmtPct(dayPct)})` : ''}</div>
+      </div>
+      <div class="portfolio-pnl-line">
+        ALL-TIME · <span class="${cls(p.total_pnl)}">${fmtSigned(p.total_pnl, 0) && p.total_pnl != null ? (p.total_pnl >= 0 ? '+' : '-') + fmtUSD(Math.abs(p.total_pnl)).replace('$','$') : '—'} (${fmtPct(p.total_pnl_pct)})</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="dot"></span>Today's movers</div>
+      ${p.movers.map(m => `
+        <div class="mover">
+          <div class="mover-sym">${m.symbol}</div>
+          <div class="mover-mid">
+            <div class="mover-name">${m.name || ''}</div>
+            <div class="mover-price">${m.shares} sh · ${fmtUSDSmall(m.price)}</div>
+          </div>
+          <div class="mover-right">
+            <div class="mover-change ${cls(m.day_change)}">${m.day_change != null ? (m.day_change >= 0 ? '+' : '-') + fmtUSDSmall(Math.abs(m.day_change)).replace('$','$') : '—'}</div>
+            <div class="mover-pct ${cls(m.day_change_pct)}">${fmtPct(m.day_change_pct)}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function fmtNewsTime(sec) {
+  if (!sec) return '';
+  const d = Math.floor(Date.now()/1000) - sec;
+  if (d < 60) return 'now';
+  if (d < 3600) return Math.floor(d/60) + 'm';
+  if (d < 86400) return Math.floor(d/3600) + 'h';
+  return Math.floor(d/86400) + 'd';
+}
+
+function renderNewsPanel(elId, panelNum, title, panel) {
+  const el = document.getElementById(elId);
+  if (!panel?.articles || panel.articles.length === 0) {
+    el.innerHTML = `
+      <div class="panel-num">${panelNum} / 06</div>
+      <div class="panel-title">${title}.</div>
+      <div class="empty">
+        <span class="serif">No headlines yet.</span>
+        News fetches every 2 hours. If the fetcher just started, give it a few minutes.
+      </div>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="panel-num">${panelNum} / 06</div>
+    <div class="panel-title">${title}.</div>
+    ${panel.curated ? `
+      <div class="curation-note">
+        <span class="ai-dot"></span>Curated by George
+      </div>
+    ` : ''}
+    ${panel.articles.map(a => `
+      <a class="news-item" href="${a.url}" target="_blank" rel="noopener">
+        <div class="news-head">
+          <span class="news-source-pill">${a.source || 'Unknown'}</span>
+          ${a.topic_tag ? `<span class="news-tag-pill">${a.topic_tag}</span>` : ''}
+          <span class="news-time">${fmtNewsTime(a.published_at)}</span>
+        </div>
+        <div class="news-headline">${a.title}</div>
+        ${a.description ? `<div class="news-desc">${a.description}</div>` : ''}
+      </a>
+    `).join('')}
+  `;
+}
+
+// ── sports panel ──
+
+function fmtGameTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts * 1000);
+  const now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const opts = sameDay
+    ? { hour: 'numeric', minute: '2-digit' }
+    : { weekday: 'short', hour: 'numeric', minute: '2-digit' };
+  return d.toLocaleString('en-US', opts);
+}
+
+function renderTeamGame(team) {
+  // Live game takes precedence, then last result, then next game.
+  const g = team.live || team.last_result;
+
+  if (team.kind === 'league') {
+    // F1, golf, UFC — event-based.
+    const ev = team.live || team.last_result;
+    const next = team.next_game;
+    let body = '';
+    if (ev) {
+      body += `
+        <div class="sport-game-label">${ev.state === 'in' ? 'Live' : 'Latest'}</div>
+        <div class="sport-event-name">${ev.event_name || 'Event'}</div>
+        ${ev.event_summary ? `<div class="sport-event-summary">${ev.event_summary}</div>` : ''}
+        ${ev.status_detail ? `<div class="sport-event-summary">${ev.status_detail}</div>` : ''}
+      `;
+    }
+    if (next) {
+      body += `
+        <div class="sport-next">
+          <span class="next-team">Next:</span> ${next.event_name || 'Event'} · ${fmtGameTime(next.start_ts)}
+        </div>
+      `;
+    }
+    if (!ev && !next) body = `<div class="sport-empty-line">No recent or upcoming events.</div>`;
+    return body;
+  }
+
+  // Team sport.
+  let body = '';
+  if (g) {
+    const isLive = g.state === 'in';
+    const myScoreCls = g.result_for_me === 'W' ? 'win' : g.result_for_me === 'L' ? 'loss' : '';
+    const homeMine = g.home_is_mine;
+    const awayMine = g.away_is_mine;
+    body += `
+      <div class="sport-game-label">${isLive ? 'Live' : g.state === 'post' ? 'Final' : 'Scheduled'}</div>
+      <div class="sport-matchup">
+        <div class="sport-row">
+          <div class="sport-side ${awayMine ? 'mine' : ''}">
+            <span class="sport-abbr">${g.away_abbr || g.away_name || '—'}</span>
+          </div>
+          <div class="sport-score ${awayMine ? myScoreCls : ''}">${g.away_score ?? ''}</div>
+        </div>
+        <div class="sport-row">
+          <div class="sport-side ${homeMine ? 'mine' : ''}">
+            <span class="sport-abbr">${g.home_abbr || g.home_name || '—'}</span>
+          </div>
+          <div class="sport-score ${homeMine ? myScoreCls : ''}">${g.home_score ?? ''}</div>
+        </div>
+      </div>
+      <div class="sport-row" style="margin-top:8px">
+        <span class="sport-status">${g.status_detail || ''}</span>
+        ${isLive ? '<span class="sport-result-badge live">● LIVE</span>'
+          : g.result_for_me ? `<span class="sport-result-badge ${g.result_for_me.toLowerCase()}">${g.result_for_me === 'W' ? 'WIN' : g.result_for_me === 'L' ? 'LOSS' : 'TIE'}</span>`
+          : ''}
+      </div>
+    `;
+  }
+  if (team.next_game && team.next_game !== g) {
+    const n = team.next_game;
+    const opp = n.home_is_mine ? n.away_abbr || n.away_name : n.home_abbr || n.home_name;
+    body += `
+      <div class="sport-next">
+        <span class="next-team">Next:</span> ${n.home_is_mine ? 'vs' : '@'} ${opp || '?'} · ${fmtGameTime(n.start_ts)}
+      </div>
+    `;
+  }
+  if (!g && !team.next_game) body = `<div class="sport-empty-line">No recent or upcoming games (off-season?).</div>`;
+  return body;
+}
+
+function renderSports() {
+  const el = document.getElementById('panel-5');
+  if (!sportsData || !sportsData.teams || sportsData.teams.length === 0) {
+    el.innerHTML = `
+      <div class="panel-num">06 / 06</div>
+      <div class="panel-title">Sports.</div>
+      <div class="empty">
+        <span class="serif">No sports data yet.</span>
+        Enable the sports fetcher (FETCHER_SPORTS_ENABLED=true in .env), restart,
+        then trigger it: curl http://localhost:3000/api/run/sports
+      </div>`;
+    return;
+  }
+
+  // Order: primary teams first, then secondary, then follow.
+  const order = { primary: 0, secondary: 1, follow: 2 };
+  const teams = [...sportsData.teams].sort((a, b) => (order[a.priority] ?? 3) - (order[b.priority] ?? 3));
+
+  el.innerHTML = `
+    <div class="panel-num">06 / 06</div>
+    <div class="panel-title">Sports.</div>
+    ${teams.map(team => `
+      <div class="sport-card ${team.priority === 'primary' ? 'primary' : ''}">
+        <div class="sport-head">
+          <span class="sport-team">${team.short_name || team.display_name}</span>
+          <span class="sport-league">${team.league.toUpperCase().replace('-', ' ')}</span>
+        </div>
+        ${renderTeamGame(team)}
+      </div>
+    `).join('')}
+  `;
+}
+
+function renderAll() {
+  if (!data) return;
+  renderWeather(data.panels.weather);
+  renderMarket(data.panels.market);
+  renderPortfolio(data.panels.portfolio);
+  renderNewsPanel('panel-3', '04', 'Financial', data.panels.financial_news);
+  renderNewsPanel('panel-4', '05', 'World & Politics', data.panels.world_news);
+  renderSports();
+}
+
+// =========== nav ===========
+
+// Apply the briefing panel configuration from Settings: reorder and/or hide
+// panels, then rebuild the dots and recompute PANEL_COUNT. Fully defensive —
+// if settings are missing/malformed, the briefing keeps its default 6 panels
+// in default order, exactly as before this feature existed.
+const PANEL_KEY_TO_ID = {
+  weather:'panel-0', market:'panel-1', portfolio:'panel-2',
+  financial:'panel-3', world:'panel-4', sports:'panel-5',
+};
+async function applyBriefingConfig() {
+  let cfg = null;
+  try {
+    const resp = await fetch('/api/settings');
+    if (resp.ok) {
+      const raw = (await resp.json()).settings?.briefing_panels;
+      if (raw) cfg = JSON.parse(raw);
+    }
+  } catch { cfg = null; }
+  if (!Array.isArray(cfg) || cfg.length === 0) return; // keep defaults
+
+  const container = document.getElementById('panels');
+  const dots = document.getElementById('dots');
+  if (!container || !dots) return;
+
+  // Determine the ordered list of visible panel ids from config.
+  const orderedIds = [];
+  for (const entry of cfg) {
+    const id = PANEL_KEY_TO_ID[entry.key];
+    if (!id) continue;
+    const el = document.getElementById(id);
+    if (!el) continue;
+    if (entry.on === false) { el.style.display = 'none'; continue; }
+    el.style.display = '';
+    orderedIds.push(id);
+  }
+  // Any panel not mentioned in config stays in default position at the end,
+  // so a partial config never silently drops a panel.
+  if (orderedIds.length === 0) return; // nothing valid → keep defaults
+
+  // Reorder DOM to match config.
+  for (const id of orderedIds) {
+    const el = document.getElementById(id);
+    if (el) container.appendChild(el);
+  }
+  // Recompute count + rebuild dots to match the visible panels.
+  PANEL_COUNT = orderedIds.length;
+  dots.innerHTML = orderedIds.map((_, i) =>
+    `<div class="dot ${i === 0 ? 'active' : ''}" data-i="${i}"></div>`).join('');
+}
+
+function panelWidth() {
+  return document.getElementById('stage').clientWidth;
+}
+
+// Size each panel to exactly match the stage so pixel transforms line up
+// perfectly (avoids 100vw-vs-clientWidth scrollbar discrepancies).
+function sizePanels() {
+  const w = panelWidth();
+  document.querySelectorAll('.panel').forEach(p => { p.style.width = w + 'px'; p.style.flexBasis = w + 'px'; });
+}
+
+function goTo(i, animate = true) {
+  current = ((i % PANEL_COUNT) + PANEL_COUNT) % PANEL_COUNT;
+  const panels = document.getElementById('panels');
+  // Always animate snap/advance; only the live drag preview disables transition.
+  panels.classList.remove('dragging');
+  // Pixel-based transform: unambiguous regardless of container width.
+  panels.style.transform = `translateX(${-current * panelWidth()}px)`;
+  document.querySelectorAll('.dot').forEach((d, idx) => d.classList.toggle('active', idx === current));
+  elapsed = 0;
+  updateProgress();
+}
+
+function next() { goTo(current + 1); }
+function prev() { goTo(current - 1); }
+
+function setPaused(p) {
+  paused = p;
+  document.getElementById('pause-pill').classList.toggle('show', p);
+  document.getElementById('progress').classList.toggle('paused', p);
+}
+
+function updateProgress() {
+  const pct = Math.min(100, (elapsed / ADVANCE_MS) * 100);
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+function tick() {
+  if (paused) return;
+  elapsed += TICK_MS;
+  updateProgress();
+  if (elapsed >= ADVANCE_MS) {
+    elapsed = 0;
+    next();
+  }
+}
+
+// =========== input ===========
+
+function setupInput() {
+  const stage = document.getElementById('stage');
+  const panels = document.getElementById('panels');
+
+  // Dot navigation.
+  document.getElementById('dots').addEventListener('click', e => {
+    const dot = e.target.closest('.dot');
+    if (!dot) return;
+    goTo(parseInt(dot.dataset.i));
+  });
+
+  let tapStart = 0;
+  let tapMoved = false;
+  const DRAG_THRESHOLD = 16; // px of movement before it counts as a drag, not a tap
+
+  stage.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchCurrentX = touchStartX;
+    tapStart = Date.now();
+    tapMoved = false;
+    dragging = false;
+  }, { passive: true });
+
+  stage.addEventListener('touchmove', e => {
+    touchCurrentX = e.touches[0].clientX;
+    const dx = touchCurrentX - touchStartX;
+    if (Math.abs(dx) > DRAG_THRESHOLD) {
+      tapMoved = true;
+      dragging = true;
+      // Live pixel-based drag preview (transition off).
+      panels.classList.add('dragging');
+      panels.style.transform = `translateX(${-current * panelWidth() + dx}px)`;
+    }
+  }, { passive: true });
+
+  stage.addEventListener('touchend', () => {
+    const dx = (touchCurrentX ?? touchStartX) - touchStartX;
+    const dt = Date.now() - tapStart;
+    const w = panelWidth();
+
+    // ALWAYS re-enable the transition before any goTo so nothing strands mid-slide.
+    panels.classList.remove('dragging');
+
+    if (dragging) {
+      const ratio = dx / w;
+      const isFlick = Math.abs(dx) > 40 && dt < 250;
+      if (ratio < -0.2 || (isFlick && dx < 0)) next();
+      else if (ratio > 0.2 || (isFlick && dx > 0)) prev();
+      else goTo(current); // snap back to current
+    } else if (!tapMoved) {
+      if (dt > 500) {
+        setPaused(!paused);
+        goTo(current); // ensure position is exact
+      } else {
+        // Tap: left quarter goes back, rest advances.
+        if (touchStartX < w * 0.25) prev();
+        else next();
+      }
+    } else {
+      goTo(current);
+    }
+
+    touchStartX = null;
+    touchCurrentX = null;
+    dragging = false;
+  });
+
+  // Desktop: arrow keys + click on left/right.
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft') prev();
+    if (e.key === 'p' || e.key === 'P') setPaused(!paused);
+  });
+
+  stage.addEventListener('click', e => {
+    if (e.pointerType === 'touch') return;          // mobile handled by touchend
+    if (e.target.closest('a, button, .dot')) return; // don't hijack links
+    const rect = stage.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (x < rect.width * 0.25) prev();
+    else next();
+  });
+
+  // Recompute transform on resize/orientation change so it never strands.
+  window.addEventListener('resize', () => { sizePanels(); goTo(current, false); });
+}
+
+// =========== boot ===========
+
+async function refresh() {
+  try {
+    const [briefing, sports] = await Promise.all([fetchBriefing(), fetchSports()]);
+    data = briefing;
+    sportsData = sports;
+    renderAll();
+  } catch (err) {
+    console.error('briefing fetch failed', err);
+    document.getElementById('panel-0').innerHTML = `
+      <div class="panel-num">offline</div>
+      <div class="panel-title">Briefing unreachable.</div>
+      <div class="empty">${err.message}</div>`;
+  }
+}
+
+(async function init() {
+  await refresh();
+  await applyBriefingConfig();
+  sizePanels();
+  goTo(0, false);
+  setupInput();
+  tickHandle = setInterval(tick, TICK_MS);
+  // Refresh data every 2 minutes — quotes and weather will keep moving.
+  setInterval(refresh, 2 * 60 * 1000);
+})();
+</script>
+</body>
+</html>

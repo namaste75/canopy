@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · Solari Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg0:#040806; --g3:#1e5430; --g4:#28703f; --g6:#42b462; --g7:#5cd47a;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444;
+  --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4;
+  --flap-bg:#16110c; --flap-bg2:#0d0a07; --flap-text:#f0ead8; --flap-line:rgba(0,0,0,.55);
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12);
+  --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body { min-height:100%; background:var(--bg0); color:var(--t1); font-family:'Outfit',sans-serif; font-weight:300; overflow-x:hidden; }
+body { background:radial-gradient(ellipse at 50% 30%, #0c140e, #040806); min-height:100vh; }
+
+.wrap { max-width:1100px; margin:0 auto; padding:calc(var(--safe-top) + 64px) 16px 30px; }
+.page-head { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:20px; gap:12px; flex-wrap:wrap; }
+.page-kicker { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(40px,8vw,58px); font-weight:300; line-height:1; }
+.mode-toggle { display:flex; gap:6px; }
+.mode-btn { padding:8px 14px; border-radius:100px; font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--glass); border:1px solid var(--glass-bd); color:var(--t3); cursor:pointer; }
+.mode-btn.active { background:var(--g3); color:#fff; border-color:var(--g4); }
+
+/* The board */
+.board { display:flex; flex-direction:column; gap:6px; }
+.board-row { display:flex; align-items:center; gap:14px; }
+.row-label { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.1em; color:var(--t3); width:120px; flex-shrink:0; text-align:right; text-transform:uppercase; }
+.flaps { display:flex; gap:3px; flex-wrap:nowrap; }
+.row-sub { font-family:'JetBrains Mono',monospace; font-size:13px; margin-left:10px; white-space:nowrap; }
+.row-sub.up { color:var(--g7); } .row-sub.down { color:var(--r2); } .row-sub.neutral { color:var(--t3); }
+
+/* Individual split-flap character */
+.flap {
+  position:relative; width:30px; height:44px; border-radius:4px;
+  background:linear-gradient(180deg, var(--flap-bg) 0%, var(--flap-bg) 49.5%, var(--flap-line) 50%, var(--flap-bg2) 50.5%, var(--flap-bg2) 100%);
+  font-family:'JetBrains Mono',monospace; font-weight:700; font-size:26px; color:var(--flap-text);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.03), 0 2px 4px rgba(0,0,0,.4);
+  text-shadow:0 1px 1px rgba(0,0,0,.6);
+}
+.flap.tone-up { color:var(--g7); } .flap.tone-down { color:var(--r2); } .flap.tone-alert { color:var(--gold); }
+.flap .ch { position:relative; z-index:1; transition:opacity .04s; }
+
+footer.hint { text-align:center; margin-top:26px; font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--t4); line-height:1.8; }
+footer.hint a { color:var(--t3); }
+
+/* ── AMBIENT MODE ── */
+body.ambient { overflow:hidden; }
+body.ambient nav, body.ambient .cnav-trigger, body.ambient #cnav-trigger { display:none !important; }
+body.ambient .wrap { max-width:100%; padding:0; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+body.ambient .page-head { display:none; }
+body.ambient .board { gap:14px; padding:30px; }
+body.ambient .board-row { gap:24px; }
+body.ambient .row-label { width:200px; font-size:18px; }
+body.ambient .row-sub { font-size:22px; }
+body.ambient .flap { width:52px; height:74px; font-size:46px; border-radius:6px; }
+body.ambient .ambient-clock { font-family:'Cormorant Garamond',serif; font-size:clamp(40px,6vw,80px); font-weight:300; color:var(--t2); margin-bottom:10px; letter-spacing:.04em; }
+body.ambient .ambient-brand { font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.4em; text-transform:uppercase; color:var(--t4); margin-bottom:30px; }
+.ambient-only { display:none; }
+body.ambient .ambient-only { display:block; text-align:center; }
+.ambient-exit { position:fixed; top:16px; right:16px; z-index:90; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); background:var(--glass); border:1px solid var(--glass-bd); border-radius:100px; padding:8px 14px; cursor:pointer; opacity:.3; transition:opacity .2s; }
+.ambient-exit:hover { opacity:1; }
+body:not(.ambient) .ambient-exit { display:none; }
+
+.empty-note { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); padding:14px 0; }
+</style>
+</head>
+<body>
+<div class="ambient-exit" id="exit-ambient">✕ exit fullscreen</div>
+<div class="wrap">
+  <div class="page-head">
+    <div>
+      <div class="page-kicker">Solari Board</div>
+      <div class="page-title">Departures.</div>
+    </div>
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="summary">Summary</button>
+      <button class="mode-btn" data-mode="ambient">Ambient ⛶</button>
+    </div>
+  </div>
+
+  <div class="ambient-only">
+    <div class="ambient-clock" id="ambient-clock">--:--</div>
+    <div class="ambient-brand">Canopy</div>
+  </div>
+
+  <div class="board" id="board"><div class="empty-note">Reading the board…</div></div>
+
+  <footer class="hint">
+    Ambient mode goes fullscreen for monitors &amp; TVs · bookmark <a href="?mode=ambient">?mode=ambient</a> to open straight into it<br>
+    Stream to a TV via AirPlay / Chromecast (mirror this tab), or open this URL in a smart-TV browser on your Tailnet
+  </footer>
+</div>
+
+<script src="/nav.js"></script>
+<script>
+const CHARSET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,+-%$°@#:/→';
+const esc = s => (s==null?'':String(s)).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+
+// Build a flap element that can animate to a target character.
+function makeFlap(tone) {
+  const el = document.createElement('div');
+  el.className = 'flap' + (tone && tone!=='neutral' ? ' tone-'+tone : '');
+  const ch = document.createElement('span'); ch.className='ch'; ch.textContent=' ';
+  el.appendChild(ch);
+  el._current = ' ';
+  return el;
+}
+// Animate a flap from current char to target by riffling through CHARSET.
+function flapTo(el, target) {
+  target = target.toUpperCase();
+  if (!CHARSET.includes(target)) target = ' ';
+  const ch = el.querySelector('.ch');
+  let startIdx = CHARSET.indexOf(el._current);
+  let endIdx = CHARSET.indexOf(target);
+  if (startIdx < 0) startIdx = 0;
+  if (endIdx < 0) endIdx = 0;
+  let steps = (endIdx - startIdx + CHARSET.length) % CHARSET.length;
+  if (steps === 0) { ch.textContent = target; el._current = target; return; }
+  steps = Math.min(steps, 14); // cap riffle length so it feels snappy
+  let i = 0;
+  const iv = setInterval(() => {
+    i++;
+    const idx = (startIdx + i) % CHARSET.length;
+    ch.textContent = CHARSET[idx];
+    if (CHARSET[idx] === target || i >= steps) {
+      ch.textContent = target; el._current = target; clearInterval(iv);
+    }
+  }, 28);
+}
+
+// Render a row of flaps for a string of given width.
+function renderFlapRow(container, text, width, tone) {
+  text = (text||'').toUpperCase();
+  // Build flaps once, then animate.
+  if (container.childElementCount !== width) {
+    container.innerHTML = '';
+    for (let i=0;i<width;i++) container.appendChild(makeFlap(tone));
+  }
+  const flaps = container.children;
+  for (let i=0;i<width;i++) {
+    const target = text[i] || ' ';
+    // Stagger so it ripples left-to-right like a real board.
+    setTimeout(()=>flapTo(flaps[i], target), i*45);
+  }
+}
+
+let currentRows = [];
+async function loadBoard() {
+  let d;
+  try { d = await fetch('/api/solari').then(r=>r.json()); }
+  catch { document.getElementById('board').innerHTML = '<div class="empty-note">Board data unavailable.</div>'; return; }
+  currentRows = d.rows || [];
+  renderBoard();
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  const ambient = document.body.classList.contains('ambient');
+  const valWidth = ambient ? 18 : 14;   // flap cells per value
+  if (currentRows.length === 0) { board.innerHTML = '<div class="empty-note">No data on the board yet — feeds may still be warming up.</div>'; return; }
+
+  // Build row skeletons if structure changed.
+  if (board.children.length !== currentRows.length || !board.querySelector('.board-row')) {
+    board.innerHTML = currentRows.map(r => `
+      <div class="board-row">
+        <div class="row-label">${esc(r.label)}</div>
+        <div class="flaps"></div>
+        <div class="row-sub ${r.tone||'neutral'}">${esc(r.sub||'')}</div>
+      </div>`).join('');
+  }
+  const rowEls = board.querySelectorAll('.board-row');
+  currentRows.forEach((r, i) => {
+    const rowEl = rowEls[i]; if (!rowEl) return;
+    rowEl.querySelector('.row-label').textContent = (r.label||'').toUpperCase();
+    const sub = rowEl.querySelector('.row-sub');
+    sub.textContent = r.sub || ''; sub.className = 'row-sub ' + (r.tone||'neutral');
+    renderFlapRow(rowEl.querySelector('.flaps'), r.value, valWidth, r.tone);
+  });
+}
+
+// ── mode switching ──
+function setMode(mode) {
+  const ambient = mode === 'ambient';
+  document.body.classList.toggle('ambient', ambient);
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode===mode));
+  // Update URL without reloading.
+  const u = new URL(window.location.href);
+  if (ambient) u.searchParams.set('mode','ambient'); else u.searchParams.delete('mode');
+  history.replaceState(null,'',u);
+  if (ambient && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(()=>{}); // best-effort; ignored if blocked
+  } else if (!ambient && document.fullscreenElement) {
+    document.exitFullscreen().catch(()=>{});
+  }
+  renderBoard(); // re-render at new flap width
+}
+document.querySelector('.mode-toggle').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode);
+});
+document.getElementById('exit-ambient').onclick = () => setMode('summary');
+document.addEventListener('keydown', e => { if (e.key==='Escape' && document.body.classList.contains('ambient')) setMode('summary'); });
+
+// Ambient clock.
+function tickClock() {
+  const el = document.getElementById('ambient-clock');
+  if (el) el.textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+setInterval(tickClock, 1000); tickClock();
+
+// ── init ──
+const startMode = new URL(window.location.href).searchParams.get('mode');
+loadBoard().then(() => { if (startMode === 'ambient') setMode('ambient'); });
+// Refresh the board data every 60s; flaps animate to any changes.
+setInterval(loadBoard, 60 * 1000);
+</script>
+</body>
+</html>

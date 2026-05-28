@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · Discover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg0:#040806; --g1:#0f2618; --g2:#163a22; --g3:#1e5430; --g4:#28703f; --g5:#34904f; --g6:#42b462; --g7:#5cd47a; --g8:#88e8a0;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444; --t5:#253028;
+  --r:#e05555; --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4;
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12); --glass-bd-bright:rgba(52,144,79,.22);
+  --blur:18px; --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body { min-height:100%; background:var(--bg0); color:var(--t1); font-family:'Outfit',sans-serif; font-weight:300; }
+body {
+  background:
+    radial-gradient(ellipse at 15% 8%, color-mix(in srgb, var(--g3) 28%, transparent), transparent 55%),
+    radial-gradient(ellipse at 85% 92%, color-mix(in srgb, var(--bl) 10%, transparent), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,17,12,1), rgba(4,8,6,1));
+  min-height:100vh; padding-bottom:calc(var(--safe-bot) + 30px);
+}
+.serif { font-family:'Cormorant Garamond',Georgia,serif; }
+.mono { font-family:'JetBrains Mono',monospace; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+@keyframes pulse { 0%,100%{opacity:.5;} 50%{opacity:1;} }
+@keyframes orbit { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+.wrap { max-width:1000px; margin:0 auto; padding:calc(var(--safe-top) + 64px) 16px 0; }
+.page-head { margin-bottom:18px; animation:fadeUp .5s ease both; }
+.page-kicker { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(40px,8vw,58px); font-weight:300; line-height:1; }
+
+.section-label { font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--t4); margin:22px 0 12px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+
+.card {
+  background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur));
+  border:1px solid var(--glass-bd); border-radius:14px; padding:16px 18px; animation:fadeUp .4s ease both;
+  position:relative; overflow:hidden;
+}
+.card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(92,212,122,.12),transparent); }
+.card h3 { font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--t4); margin-bottom:12px; display:flex; align-items:center; gap:7px; }
+.card h3 .ic { color:var(--g6); font-size:12px; }
+
+/* APOD hero */
+.apod { grid-column:1 / -1; padding:0; }
+.apod-media { width:100%; max-height:420px; object-fit:cover; display:block; background:#000; }
+.apod-body { padding:16px 18px; }
+.apod-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:24px; font-weight:500; margin-bottom:8px; }
+.apod-expl { font-size:13px; color:var(--t2); line-height:1.6; max-height:120px; overflow-y:auto; }
+.apod-meta { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--t4); margin-top:10px; }
+
+.big { font-family:'Cormorant Garamond',Georgia,serif; font-size:34px; font-weight:500; line-height:1; }
+.unit { font-size:13px; color:var(--t3); }
+.sub { font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--t4); margin-top:6px; line-height:1.6; }
+.kv { display:flex; justify-content:space-between; padding:4px 0; font-size:12.5px; }
+.kv .k { color:var(--t3); } .kv .v { color:var(--t1); font-family:'JetBrains Mono',monospace; }
+
+/* ISS map */
+.iss-map { position:relative; height:140px; border-radius:10px; overflow:hidden; background:linear-gradient(180deg,#0a1622,#06101a); border:1px solid var(--glass-bd); margin-bottom:10px; }
+.iss-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(74,144,212,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(74,144,212,.08) 1px,transparent 1px); background-size:14.28% 16.6%; }
+.iss-dot { position:absolute; width:10px; height:10px; border-radius:50%; background:var(--g7); box-shadow:0 0 12px var(--g7); transform:translate(-50%,-50%); transition:left 1s linear, top 1s linear; }
+.iss-me { position:absolute; width:7px; height:7px; border-radius:50%; background:var(--gold); transform:translate(-50%,-50%); box-shadow:0 0 8px var(--gold); }
+.iss-me::after { content:'Ft. Myers'; position:absolute; left:10px; top:-4px; font-family:'JetBrains Mono',monospace; font-size:8px; color:var(--gold); white-space:nowrap; }
+
+/* countdown */
+.countdown { display:flex; gap:8px; margin:6px 0; }
+.cd-unit { text-align:center; }
+.cd-num { font-family:'Cormorant Garamond',Georgia,serif; font-size:30px; font-weight:500; line-height:1; }
+.cd-lbl { font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:.1em; text-transform:uppercase; color:var(--t4); margin-top:3px; }
+.fl-badge { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:8px; padding:2px 7px; border-radius:100px; background:rgba(196,160,53,.12); color:var(--gold); border:1px solid rgba(196,160,53,.2); letter-spacing:.08em; margin-left:6px; }
+
+/* moon */
+.moon-vis { width:64px; height:64px; border-radius:50%; margin:0 auto 10px; position:relative; background:#1a1f1a; box-shadow:inset 0 0 18px rgba(0,0,0,.6); overflow:hidden; }
+.moon-lit { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 35% 35%, #f0ecd8, #c8c4b0); }
+
+/* lists */
+.litem { padding:7px 0; border-bottom:1px solid rgba(52,144,79,.06); font-size:12.5px; line-height:1.5; }
+.litem:last-child { border-bottom:none; }
+.litem .yr { font-family:'JetBrains Mono',monospace; color:var(--g6); font-size:11px; margin-right:7px; }
+.quake-mag { font-family:'JetBrains Mono',monospace; font-weight:500; padding:1px 7px; border-radius:100px; font-size:11px; margin-right:8px; }
+.quake-mag.sm { background:rgba(52,144,79,.12); color:var(--g7); }
+.quake-mag.md { background:rgba(196,160,53,.12); color:var(--gold); }
+.quake-mag.lg { background:rgba(224,85,85,.14); color:var(--r2); }
+
+.flash-row { display:flex; align-items:baseline; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(52,144,79,.06); }
+.flash-row:last-child { border-bottom:none; }
+.flash-sym { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--t1); }
+.flash-val { font-family:'Cormorant Garamond',Georgia,serif; font-size:18px; }
+.flash-mult { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--t3); }
+
+.joke-q { font-size:14px; color:var(--t1); line-height:1.5; }
+.joke-a { font-size:14px; color:var(--g7); margin-top:10px; font-style:italic; min-height:20px; }
+.btn-sm { font-family:'JetBrains Mono',monospace; font-size:10px; padding:6px 12px; border-radius:8px; background:var(--glass); border:1px solid var(--glass-bd); color:var(--t2); cursor:pointer; margin-top:12px; }
+
+.empty-note { font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--t4); padding:8px 0; line-height:1.5; }
+.warn-note { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--gold); margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-kicker">Discover</div>
+    <div class="page-title">Explore.</div>
+  </div>
+
+  <div class="section-label">Space &amp; Science</div>
+  <div class="grid">
+    <div class="card apod" id="apod"><div class="empty-note" style="padding:18px">Loading today's cosmos…</div></div>
+    <div class="card" id="iss"><h3><span class="ic">🛰</span> ISS Tracker</h3><div class="empty-note">Locating station…</div></div>
+    <div class="card" id="launch"><h3><span class="ic">🚀</span> Next Launch</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="moon"><h3><span class="ic">🌙</span> Moon Phase</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="asteroids"><h3><span class="ic">☄</span> Near-Earth Asteroids</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="epic"><h3><span class="ic">🌍</span> Earth Today (EPIC)</h3><div class="empty-note">Loading…</div></div>
+  </div>
+
+  <div class="section-label">Live Earth</div>
+  <div class="grid">
+    <div class="card" id="quakes"><h3><span class="ic">◉</span> Earthquakes · 24h</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="btc"><h3><span class="ic">₿</span> Bitcoin Network</h3><div class="empty-note">Loading…</div></div>
+  </div>
+
+  <div class="section-label">Time &amp; History</div>
+  <div class="grid">
+    <div class="card" id="otd"><h3><span class="ic">≡</span> On This Day</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="flashback"><h3><span class="ic">↑</span> Stock Flashback</h3><div class="empty-note">Loading…</div></div>
+  </div>
+
+  <div class="section-label">Curiosities</div>
+  <div class="grid">
+    <div class="card" id="mars"><h3><span class="ic">♂</span> You on Mars</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="number"><h3><span class="ic">#</span> Today's Number</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="joke"><h3><span class="ic">☺</span> Dad Joke</h3><div class="empty-note">Loading…</div></div>
+  </div>
+</div>
+
+<script src="/nav.js"></script>
+<script>
+// Fort Myers coordinates for ISS proximity + map marker.
+const FT_MYERS = { lat: 26.640, lon: -81.872 };
+const esc = s => (s==null?'':String(s)).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+
+// ───────── server feeds ─────────
+async function loadServerFeeds() {
+  let d;
+  try { d = await (await fetch('/api/discover')).json(); }
+  catch (e) { return; }
+
+  renderApod(d.apod, d.nasa_key_set);
+  renderLaunch(d.launches);
+  renderQuakes(d.earthquakes);
+  renderBtc(d.btc);
+  renderOtd(d.onthisday);
+  renderFlashback(d.flashback);
+  renderAsteroids(d.asteroids);
+  renderEpic(d.epic);
+}
+
+function renderApod(a, keySet) {
+  const el = document.getElementById('apod');
+  if (!a || a.error) { el.innerHTML = `<div class="empty-note" style="padding:18px">APOD unavailable. ${a?.error?esc(a.error):''}</div>`; return; }
+  const media = a.media_type === 'video'
+    ? `<iframe class="apod-media" src="${esc(a.url)}" frameborder="0" allowfullscreen style="height:300px"></iframe>`
+    : `<img class="apod-media" src="${esc(a.hdurl||a.url)}" alt="${esc(a.title)}" loading="lazy">`;
+  el.innerHTML = `
+    ${media}
+    <div class="apod-body">
+      <div class="apod-title">${esc(a.title)}</div>
+      <div class="apod-expl">${esc(a.explanation)}</div>
+      <div class="apod-meta">NASA APOD · ${esc(a.date)}${a.copyright?' · © '+esc(a.copyright):''}${!keySet?' · using DEMO_KEY (set NASA_API_KEY for full access)':''}</div>
+    </div>`;
+}
+
+function renderLaunch(list) {
+  const el = document.getElementById('launch');
+  if (!Array.isArray(list) || list.length === 0) { el.innerHTML = el.querySelector('h3').outerHTML + '<div class="empty-note">No upcoming US launches found.</div>'; return; }
+  const next = list[0];
+  const rest = list.slice(1, 4);
+  el.innerHTML = el.querySelector('h3').outerHTML + `
+    <div class="cd" data-net="${esc(next.net)}">
+      <div style="font-size:14px;color:var(--t1);margin-bottom:2px">${esc(next.name)}${next.is_florida?'<span class="fl-badge">FLORIDA</span>':''}</div>
+      <div class="sub" style="margin-top:2px">${esc(next.provider)} · ${esc(next.location)}</div>
+      <div class="countdown" id="launch-cd"></div>
+    </div>
+    ${rest.length?`<div style="margin-top:10px">${rest.map(l=>`<div class="litem"><span class="yr">${new Date(l.net).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>${esc(l.name)}${l.is_florida?'<span class="fl-badge">FL</span>':''}</div>`).join('')}</div>`:''}`;
+  startLaunchCountdown(next.net);
+}
+let launchTimer = null;
+function startLaunchCountdown(net) {
+  if (launchTimer) clearInterval(launchTimer);
+  const tick = () => {
+    const el = document.getElementById('launch-cd'); if (!el) return;
+    let diff = Math.floor((new Date(net) - new Date())/1000);
+    if (diff < 0) { el.innerHTML = '<span class="sub">In progress / passed — refresh</span>'; return; }
+    const dd=Math.floor(diff/86400); diff%=86400; const hh=Math.floor(diff/3600); diff%=3600; const mm=Math.floor(diff/60); const ss=diff%60;
+    el.innerHTML = [[dd,'days'],[hh,'hrs'],[mm,'min'],[ss,'sec']].map(([n,l])=>`<div class="cd-unit"><div class="cd-num">${String(n).padStart(2,'0')}</div><div class="cd-lbl">${l}</div></div>`).join('');
+  };
+  tick(); launchTimer = setInterval(tick, 1000);
+}
+
+function renderQuakes(q) {
+  const el = document.getElementById('quakes');
+  const head = el.querySelector('h3').outerHTML;
+  if (!q || q.error || !q.quakes) { el.innerHTML = head + '<div class="empty-note">USGS feed unavailable.</div>'; return; }
+  if (q.quakes.length === 0) { el.innerHTML = head + '<div class="empty-note">No M4.5+ quakes in the last 24h. Quiet day.</div>'; return; }
+  el.innerHTML = head + q.quakes.map(x => {
+    const cls = x.mag >= 6 ? 'lg' : x.mag >= 5 ? 'md' : 'sm';
+    const ago = Math.floor((Date.now()-x.time)/3600000);
+    return `<div class="litem"><span class="quake-mag ${cls}">M${x.mag.toFixed(1)}</span>${esc(x.place)}<div class="sub" style="margin-top:2px">${ago}h ago · depth ${Math.round(x.depth)}km</div></div>`;
+  }).join('');
+}
+
+function renderBtc(b) {
+  const el = document.getElementById('btc');
+  const head = el.querySelector('h3').outerHTML;
+  if (!b || b.error) { el.innerHTML = head + '<div class="empty-note">Bitcoin feed unavailable.</div>'; return; }
+  const days = Math.floor(b.eta_seconds/86400);
+  el.innerHTML = head + `
+    <div class="big">${b.height.toLocaleString()}</div><div class="unit">current block height</div>
+    <div style="margin-top:12px">
+      <div class="kv"><span class="k">Next halving</span><span class="v">#${b.halving_number}</span></div>
+      <div class="kv"><span class="k">Blocks to go</span><span class="v">${b.blocks_remaining.toLocaleString()}</span></div>
+      <div class="kv"><span class="k">Est. time</span><span class="v">~${days} days</span></div>
+    </div>`;
+}
+
+function renderOtd(o) {
+  const el = document.getElementById('otd');
+  const head = el.querySelector('h3').outerHTML;
+  if (!o || o.error || !o.events) { el.innerHTML = head + '<div class="empty-note">On This Day unavailable.</div>'; return; }
+  el.innerHTML = head + o.events.slice(0,7).map(e => `<div class="litem"><span class="yr">${e.year}</span>${esc(e.text)}</div>`).join('');
+}
+
+function renderFlashback(list) {
+  const el = document.getElementById('flashback');
+  const head = el.querySelector('h3').outerHTML;
+  if (!Array.isArray(list) || list.length === 0) { el.innerHTML = head + '<div class="empty-note">No market data yet.</div>'; return; }
+  const withHist = list.filter(f => f.has_history);
+  if (withHist.length === 0) {
+    el.innerHTML = head + `<div class="empty-note">Price history is still accumulating. This widget shows "$1,000 invested N days ago = $X" once Canopy has logged enough history. Check back in a week or two.</div>`;
+    return;
+  }
+  el.innerHTML = head + withHist.map(f => `
+    <div class="flash-row">
+      <span class="flash-sym">${f.symbol}</span>
+      <span style="text-align:right">
+        <span class="flash-val">$${f.value_of_1000.toLocaleString()}</span>
+        <div class="flash-mult">$1k · ${f.days_ago}d ago · ${f.multiple.toFixed(2)}×</div>
+      </span>
+    </div>`).join('');
+}
+
+function renderAsteroids(a) {
+  const el = document.getElementById('asteroids');
+  const head = el.querySelector('h3').outerHTML;
+  if (!a || a.error || !a.closest) { el.innerHTML = head + '<div class="empty-note">Asteroid feed unavailable.</div>'; return; }
+  if (a.closest.length === 0) { el.innerHTML = head + '<div class="empty-note">No tracked close approaches today.</div>'; return; }
+  const haz = a.hazardous_count > 0 ? `<span class="fl-badge" style="background:rgba(224,85,85,.12);color:var(--r2);border-color:rgba(224,85,85,.2)">${a.hazardous_count} flagged</span>` : '';
+  el.innerHTML = head + `
+    <div class="big">${a.count}</div><div class="unit">passing Earth today ${haz}</div>
+    <div style="margin-top:12px">
+      ${a.closest.slice(0,4).map(o => {
+        const lunar = o.miss_lunar != null ? `${o.miss_lunar.toFixed(1)} LD` : '—';
+        const size = o.diameter_max_m != null ? `${o.diameter_min_m}–${o.diameter_max_m}m` : '';
+        return `<div class="litem">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span style="color:${o.hazardous?'var(--r2)':'var(--t1)'}">${esc(o.name)}</span>
+            <span class="mono" style="font-size:11px;color:var(--g6)">${lunar}</span>
+          </div>
+          <div class="sub" style="margin-top:2px">${size}${o.velocity_kph?` · ${(o.velocity_kph/1000).toFixed(0)}k km/h`:''}${o.miss_km?` · ${(o.miss_km/1e6).toFixed(2)}M km`:''}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="sub" style="margin-top:8px">LD = lunar distances (1 LD ≈ Earth-to-Moon). Hazardous = NASA's size+orbit flag, not an impact prediction.</div>`;
+}
+
+function renderEpic(e) {
+  const el = document.getElementById('epic');
+  const head = el.querySelector('h3').outerHTML;
+  if (!e || e.error) { el.innerHTML = head + '<div class="empty-note">EPIC feed unavailable.</div>'; return; }
+  if (!e.image_url) { el.innerHTML = head + '<div class="empty-note">No recent EPIC image. NASA updates these with a 1–2 day lag.</div>'; return; }
+  const when = e.date ? new Date(e.date.replace(' ','T')+'Z').toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
+  el.innerHTML = head + `
+    <img src="${esc(e.image_url)}" alt="Earth from DSCOVR" loading="lazy" style="width:100%;border-radius:10px;display:block;background:#000;aspect-ratio:1;object-fit:cover">
+    <div class="sub" style="margin-top:10px">${esc(e.caption)}${when?' · '+when:''}</div>
+    <div class="sub" style="margin-top:4px">Captured ~1.5 million km away by NASA's DSCOVR satellite.</div>`;
+}
+
+// ───────── client-side live widgets ─────────
+
+// ISS — wheretheiss.at (free, no key), updates every 5s.
+let issTimer = null;
+async function loadIss() {
+  const el = document.getElementById('iss');
+  const head = el.querySelector('h3').outerHTML;
+  async function tick() {
+    try {
+      const r = await fetch('https://api.wheretheiss.at/v1/satellites/25544');
+      if (!r.ok) throw new Error(r.status);
+      const d = await r.json();
+      // Map lat[-90,90]→top[0,100], lon[-180,180]→left[0,100].
+      const left = ((d.longitude + 180) / 360) * 100;
+      const top = ((90 - d.latitude) / 180) * 100;
+      const meLeft = ((FT_MYERS.lon + 180) / 360) * 100;
+      const meTop = ((90 - FT_MYERS.lat) / 180) * 100;
+      // Great-circle distance to Ft Myers.
+      const dist = haversine(d.latitude, d.longitude, FT_MYERS.lat, FT_MYERS.lon);
+      el.innerHTML = head + `
+        <div class="iss-map">
+          <div class="iss-grid"></div>
+          <div class="iss-dot" style="left:${left}%;top:${top}%"></div>
+          <div class="iss-me" style="left:${meLeft}%;top:${meTop}%"></div>
+        </div>
+        <div class="kv"><span class="k">Position</span><span class="v">${d.latitude.toFixed(1)}°, ${d.longitude.toFixed(1)}°</span></div>
+        <div class="kv"><span class="k">Altitude</span><span class="v">${Math.round(d.altitude)} km</span></div>
+        <div class="kv"><span class="k">Speed</span><span class="v">${Math.round(d.velocity).toLocaleString()} km/h</span></div>
+        <div class="kv"><span class="k">Distance to you</span><span class="v">${Math.round(dist).toLocaleString()} km</span></div>`;
+    } catch (e) {
+      if (!document.querySelector('.iss-map')) el.innerHTML = head + '<div class="empty-note">ISS feed unavailable.</div>';
+    }
+  }
+  tick(); issTimer = setInterval(tick, 5000);
+}
+function haversine(lat1,lon1,lat2,lon2){const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+
+// Moon phase — computed locally (no API needed).
+function loadMoon() {
+  const el = document.getElementById('moon');
+  const head = el.querySelector('h3').outerHTML;
+  // Known new moon: 2000-01-06 18:14 UTC. Synodic month 29.530588853 days.
+  const synodic = 29.530588853;
+  const knownNew = Date.UTC(2000,0,6,18,14)/1000;
+  const nowS = Date.now()/1000;
+  let age = ((nowS - knownNew)/86400) % synodic;
+  if (age < 0) age += synodic;
+  const frac = age / synodic; // 0=new,0.5=full
+  const illum = Math.round((1 - Math.cos(2*Math.PI*frac))/2 * 100);
+  const names = ['New','Waxing Crescent','First Quarter','Waxing Gibbous','Full','Waning Gibbous','Last Quarter','Waning Crescent'];
+  const name = names[Math.round(frac*8)%8];
+  const daysToFull = ((0.5 - frac + 1) % 1) * synodic;
+  // Simple lit-fraction visual via horizontal clip.
+  const litPct = illum;
+  el.innerHTML = head + `
+    <div class="moon-vis"><div class="moon-lit" style="clip-path:inset(0 ${100-litPct}% 0 0)"></div></div>
+    <div style="text-align:center"><div class="big" style="font-size:22px">${name}</div><div class="unit">${illum}% illuminated</div></div>
+    <div class="sub" style="text-align:center;margin-top:8px">Full moon in ~${Math.round(daysToFull)} days</div>`;
+}
+
+// Mars comparison — static constants + your local gravity fun facts.
+function loadMars() {
+  const el = document.getElementById('mars');
+  const head = el.querySelector('h3').outerHTML;
+  el.innerHTML = head + `
+    <div class="kv"><span class="k">Your weight there</span><span class="v">38% of here</span></div>
+    <div class="kv"><span class="k">Gravity</span><span class="v">3.71 m/s²</span></div>
+    <div class="kv"><span class="k">Day length</span><span class="v">24h 37m</span></div>
+    <div class="kv"><span class="k">Year</span><span class="v">687 Earth days</span></div>
+    <div class="kv"><span class="k">Avg temp</span><span class="v">−63°C</span></div>
+    <div class="kv"><span class="k">Light delay to Earth</span><span class="v">3–22 min</span></div>
+    <div class="sub" style="margin-top:8px">A 180 lb person weighs ~68 lb on Mars.</div>`;
+}
+
+// Today's number — numbersapi (free, no key).
+async function loadNumber() {
+  const el = document.getElementById('number');
+  const head = el.querySelector('h3').outerHTML;
+  const day = new Date().getDate();
+  try {
+    const r = await fetch(`https://numbersapi.com/${day}/trivia?json`);
+    const d = await r.json();
+    el.innerHTML = head + `<div class="big">${day}</div><div class="sub" style="margin-top:8px">${esc(d.text)}</div>`;
+  } catch {
+    el.innerHTML = head + `<div class="big">${day}</div><div class="empty-note">Number trivia unavailable.</div>`;
+  }
+}
+
+// Dad joke — icanhazdadjoke (free, no key).
+async function loadJoke() {
+  const el = document.getElementById('joke');
+  const head = el.querySelector('h3').outerHTML;
+  async function get() {
+    try {
+      const r = await fetch('https://icanhazdadjoke.com/', { headers: { 'Accept':'application/json' } });
+      const d = await r.json();
+      el.innerHTML = head + `<div class="joke-q">${esc(d.joke)}</div><div class="btn-sm" id="joke-next">Another →</div>`;
+      document.getElementById('joke-next').onclick = get;
+    } catch {
+      el.innerHTML = head + '<div class="empty-note">Joke feed unavailable.</div>';
+    }
+  }
+  get();
+}
+
+// ───────── init ─────────
+loadServerFeeds();
+loadIss();
+loadMoon();
+loadMars();
+loadNumber();
+loadJoke();
+// Refresh server feeds every 5 min (APOD/launches cached server-side anyway).
+setInterval(loadServerFeeds, 5 * 60 * 1000);
+</script>
+</body>
+</html>

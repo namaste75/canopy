@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg0:#040806; --g3:#1e5430; --g4:#28703f; --g5:#34904f; --g6:#42b462; --g7:#5cd47a;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444;
+  --r:#e05555; --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4;
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12); --glass-bd-bright:rgba(52,144,79,.22);
+  --blur:18px; --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body { min-height:100%; background:var(--bg0); color:var(--t1); font-family:'Outfit',sans-serif; font-weight:300; }
+body {
+  background:
+    radial-gradient(ellipse at 15% 8%, rgba(30,84,48,.10), transparent 55%),
+    radial-gradient(ellipse at 85% 92%, rgba(20,60,35,.07), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,17,12,1), rgba(4,8,6,1));
+  min-height:100vh; padding-bottom:calc(var(--safe-bot) + 30px);
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+
+.wrap { max-width:720px; margin:0 auto; padding:calc(var(--safe-top) + 64px) 18px 0; }
+.page-head { margin-bottom:16px; animation:fadeUp .5s ease both; }
+.page-kicker { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(40px,8vw,58px); font-weight:300; line-height:1; }
+
+.tabs { display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap; }
+.tab { padding:8px 15px; border-radius:100px; font-family:'JetBrains Mono',monospace; font-size:11px; background:var(--glass); border:1px solid var(--glass-bd); color:var(--t3); cursor:pointer; transition:all .2s; }
+.tab.active { background:var(--g3); color:#fff; border-color:var(--g4); }
+
+.panel { display:none; animation:fadeUp .35s ease both; }
+.panel.active { display:block; }
+
+.card { background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur)); border:1px solid var(--glass-bd); border-radius:13px; padding:16px; margin-bottom:10px; }
+.card-head { font-family:'JetBrains Mono',monospace; font-size:9.5px; text-transform:uppercase; letter-spacing:.14em; color:var(--t4); margin-bottom:12px; }
+
+.row-item { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid rgba(52,144,79,.06); }
+.row-item:last-child { border-bottom:none; }
+.row-main { flex:1; min-width:0; }
+.row-title { font-size:14px; color:var(--t1); }
+.row-sub { font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--t4); margin-top:3px; }
+.row-del { color:var(--t4); cursor:pointer; font-size:17px; padding:0 6px; opacity:.4; }
+.row-del:active { opacity:1; color:var(--r2); }
+
+.form-grid { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.form-grid input, .form-grid select {
+  background:rgba(8,18,10,.6); border:1px solid var(--glass-bd); border-radius:9px;
+  padding:10px 12px; color:var(--t1); font-family:'Outfit',sans-serif; font-size:13px; outline:none; flex:1; min-width:80px;
+}
+.form-grid input:focus, .form-grid select:focus { border-color:var(--glass-bd-bright); }
+.btn { background:var(--g3); border:none; color:#fff; border-radius:9px; padding:10px 16px; font-size:13px; cursor:pointer; transition:background .2s; font-family:'Outfit',sans-serif; }
+.btn:active { background:var(--g4); }
+.btn-full { width:100%; margin-top:4px; }
+
+.import-zone { border:1.5px dashed var(--glass-bd-bright); border-radius:11px; padding:18px; text-align:center; margin-top:12px; }
+.import-zone textarea {
+  width:100%; min-height:120px; background:rgba(8,18,10,.6); border:1px solid var(--glass-bd); border-radius:9px;
+  padding:12px; color:var(--t1); font-family:'JetBrains Mono',monospace; font-size:11.5px; outline:none; resize:vertical; margin-bottom:10px;
+}
+.import-hint { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--t4); line-height:1.6; margin-bottom:12px; text-align:left; }
+.import-actions { display:flex; gap:8px; }
+.import-actions .btn { flex:1; }
+.btn-warn { background:rgba(224,85,85,.14); border:1px solid rgba(224,85,85,.25); color:var(--r2); }
+
+.toast { position:fixed; bottom:calc(var(--safe-bot) + 20px); left:50%; transform:translateX(-50%) translateY(80px); background:var(--g4); color:#fff; padding:12px 22px; border-radius:100px; font-family:'JetBrains Mono',monospace; font-size:12px; transition:transform .3s; z-index:60; box-shadow:0 8px 28px rgba(0,0,0,.4); }
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.err { background:var(--r); }
+
+.empty-note { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); padding:14px 0; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-kicker">Settings</div>
+    <div class="page-title">Manage.</div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-t="positions">Portfolio</div>
+    <div class="tab" data-t="watchlist">Watchlist</div>
+    <div class="tab" data-t="bills">Bills</div>
+    <div class="tab" data-t="goals">Goals</div>
+  </div>
+
+  <!-- POSITIONS -->
+  <div class="panel active" id="panel-positions">
+    <div class="card">
+      <div class="card-head">Current holdings</div>
+      <div id="positions-list"><div class="empty-note">Loading…</div></div>
+      <div class="form-grid">
+        <input id="pos-symbol" placeholder="Symbol" style="max-width:90px">
+        <input id="pos-shares" type="number" step="any" placeholder="Shares">
+        <input id="pos-cost" type="number" step="any" placeholder="Avg cost">
+      </div>
+      <div class="form-grid">
+        <input id="pos-sector" placeholder="Sector (optional)">
+        <button class="btn" id="pos-add">Add / Update</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">CSV Import</div>
+      <div class="import-zone">
+        <div class="import-hint">
+          Paste CSV with columns: symbol, shares, avg_cost (sector optional).<br>
+          Accepts: ticker/quantity/cost_basis variants. First row = headers.<br>
+          Example:&nbsp; symbol,shares,avg_cost,sector<br>
+          &nbsp;&nbsp;NVDA,35,142.50,Technology
+        </div>
+        <textarea id="csv-text" placeholder="symbol,shares,avg_cost,sector&#10;NVDA,35,142.50,Technology&#10;AAPL,60,165.20,Technology"></textarea>
+        <div class="import-actions">
+          <button class="btn" id="csv-merge">Merge</button>
+          <button class="btn btn-warn" id="csv-replace">Replace All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WATCHLIST -->
+  <div class="panel" id="panel-watchlist">
+    <div class="card">
+      <div class="card-head">Watched symbols</div>
+      <div id="watchlist-list"><div class="empty-note">Loading…</div></div>
+      <div class="form-grid">
+        <input id="wl-symbol" placeholder="Symbol" style="max-width:90px">
+        <input id="wl-name" placeholder="Name (optional)">
+        <select id="wl-class">
+          <option value="stock">Stock</option>
+          <option value="etf">ETF</option>
+          <option value="crypto">Crypto</option>
+          <option value="index">Index</option>
+        </select>
+      </div>
+      <button class="btn btn-full" id="wl-add">Add to watchlist</button>
+    </div>
+  </div>
+
+  <!-- BILLS -->
+  <div class="panel" id="panel-bills">
+    <div class="card">
+      <div class="card-head">Recurring bills</div>
+      <div id="bills-list"><div class="empty-note">Loading…</div></div>
+      <div class="form-grid">
+        <input id="bill-name" placeholder="Bill name">
+        <input id="bill-amount" type="number" step="any" placeholder="Amount" style="max-width:110px">
+      </div>
+      <div class="form-grid">
+        <input id="bill-day" type="number" min="1" max="31" placeholder="Due day (1-31)" style="max-width:130px">
+        <select id="bill-category">
+          <option value="housing">Housing</option>
+          <option value="utilities">Utilities</option>
+          <option value="insurance">Insurance</option>
+          <option value="subscription">Subscription</option>
+          <option value="other">Other</option>
+        </select>
+        <button class="btn" id="bill-add">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOALS -->
+  <div class="panel" id="panel-goals">
+    <div class="card">
+      <div class="card-head">Financial goals</div>
+      <div id="goals-list"><div class="empty-note">Loading…</div></div>
+      <div class="form-grid">
+        <input id="goal-name" placeholder="Goal name">
+      </div>
+      <div class="form-grid">
+        <input id="goal-current" type="number" step="any" placeholder="Current $">
+        <input id="goal-target" type="number" step="any" placeholder="Target $">
+        <button class="btn" id="goal-add">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/nav.js"></script>
+<script>
+const fmtUSD = v => v==null?'—':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(v);
+let toastTimer;
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast' + (isErr?' err':''), 2400);
+}
+async function api(method, path, body) {
+  const opt = { method, headers: {'Content-Type':'application/json'} };
+  if (body) opt.body = JSON.stringify(body);
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
+  return j;
+}
+
+// ── Tabs ──
+document.getElementById('tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab'); if (!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('panel-' + tab.dataset.t).classList.add('active');
+});
+
+// ── Positions ──
+async function loadPositions() {
+  const { positions } = await api('GET', '/api/admin/positions');
+  const el = document.getElementById('positions-list');
+  el.innerHTML = positions.length ? positions.map(p => `
+    <div class="row-item">
+      <div class="row-main">
+        <div class="row-title">${p.symbol} · ${p.shares} sh</div>
+        <div class="row-sub">avg ${fmtUSD(p.avg_cost)}${p.sector?' · '+p.sector:''}</div>
+      </div>
+      <span class="row-del" data-delpos="${p.symbol}">×</span>
+    </div>`).join('') : '<div class="empty-note">No positions. Add below or import CSV.</div>';
+}
+document.getElementById('pos-add').addEventListener('click', async () => {
+  const symbol = document.getElementById('pos-symbol').value.trim();
+  const shares = document.getElementById('pos-shares').value;
+  const avg_cost = document.getElementById('pos-cost').value;
+  const sector = document.getElementById('pos-sector').value.trim();
+  if (!symbol || !shares || !avg_cost) return toast('symbol, shares, cost required', true);
+  try {
+    await api('POST', '/api/admin/positions', { symbol, shares, avg_cost, sector: sector||null });
+    document.getElementById('pos-symbol').value=''; document.getElementById('pos-shares').value='';
+    document.getElementById('pos-cost').value=''; document.getElementById('pos-sector').value='';
+    toast(`${symbol.toUpperCase()} saved`); loadPositions();
+  } catch (e) { toast(e.message, true); }
+});
+async function importCsv(mode) {
+  const csv = document.getElementById('csv-text').value.trim();
+  if (!csv) return toast('paste CSV first', true);
+  if (mode === 'replace' && !confirm('Replace ALL positions with this CSV? Current holdings will be deleted.')) return;
+  try {
+    const r = await api('POST', '/api/admin/positions/import', { csv, mode });
+    toast(`Imported ${r.imported_count}${r.skipped_count?`, skipped ${r.skipped_count}`:''}`);
+    document.getElementById('csv-text').value = '';
+    loadPositions();
+  } catch (e) { toast(e.message, true); }
+}
+document.getElementById('csv-merge').addEventListener('click', () => importCsv('merge'));
+document.getElementById('csv-replace').addEventListener('click', () => importCsv('replace'));
+
+// ── Watchlist ──
+async function loadWatchlist() {
+  const { watchlist } = await api('GET', '/api/admin/watchlist');
+  const el = document.getElementById('watchlist-list');
+  el.innerHTML = watchlist.length ? watchlist.map(w => `
+    <div class="row-item">
+      <div class="row-main">
+        <div class="row-title">${w.symbol}</div>
+        <div class="row-sub">${w.name||''} · ${w.asset_class}</div>
+      </div>
+      <span class="row-del" data-delwl="${w.symbol}">×</span>
+    </div>`).join('') : '<div class="empty-note">Watchlist empty.</div>';
+}
+document.getElementById('wl-add').addEventListener('click', async () => {
+  const symbol = document.getElementById('wl-symbol').value.trim();
+  if (!symbol) return toast('symbol required', true);
+  try {
+    await api('POST', '/api/admin/watchlist', {
+      symbol, name: document.getElementById('wl-name').value.trim()||null,
+      asset_class: document.getElementById('wl-class').value });
+    document.getElementById('wl-symbol').value=''; document.getElementById('wl-name').value='';
+    toast(`${symbol.toUpperCase()} added`); loadWatchlist();
+  } catch (e) { toast(e.message, true); }
+});
+
+// ── Bills ──
+async function loadBills() {
+  const { bills } = await api('GET', '/api/admin/bills');
+  const el = document.getElementById('bills-list');
+  el.innerHTML = bills.length ? bills.map(b => `
+    <div class="row-item">
+      <div class="row-main">
+        <div class="row-title">${b.name} · ${fmtUSD(b.amount)}</div>
+        <div class="row-sub">${b.due_day?'day '+b.due_day:''}${b.category?' · '+b.category:''}</div>
+      </div>
+      <span class="row-del" data-delbill="${b.id}">×</span>
+    </div>`).join('') : '<div class="empty-note">No bills.</div>';
+}
+document.getElementById('bill-add').addEventListener('click', async () => {
+  const name = document.getElementById('bill-name').value.trim();
+  const amount = document.getElementById('bill-amount').value;
+  if (!name || !amount) return toast('name, amount required', true);
+  try {
+    await api('POST', '/api/admin/bills', {
+      name, amount, due_day: document.getElementById('bill-day').value||null,
+      category: document.getElementById('bill-category').value });
+    document.getElementById('bill-name').value=''; document.getElementById('bill-amount').value='';
+    document.getElementById('bill-day').value='';
+    toast('Bill added'); loadBills();
+  } catch (e) { toast(e.message, true); }
+});
+
+// ── Goals ──
+async function loadGoals() {
+  const { goals } = await api('GET', '/api/admin/goals');
+  const el = document.getElementById('goals-list');
+  el.innerHTML = goals.length ? goals.map(g => {
+    const pct = g.target_amount>0 ? Math.round(g.current_amount/g.target_amount*100) : 0;
+    return `<div class="row-item">
+      <div class="row-main">
+        <div class="row-title">${g.name} · ${pct}%</div>
+        <div class="row-sub">${fmtUSD(g.current_amount)} / ${fmtUSD(g.target_amount)}</div>
+      </div>
+      <span class="row-del" data-delgoal="${g.id}">×</span>
+    </div>`;
+  }).join('') : '<div class="empty-note">No goals.</div>';
+}
+document.getElementById('goal-add').addEventListener('click', async () => {
+  const name = document.getElementById('goal-name').value.trim();
+  const target = document.getElementById('goal-target').value;
+  if (!name || !target) return toast('name, target required', true);
+  try {
+    await api('POST', '/api/admin/goals', {
+      name, current_amount: document.getElementById('goal-current').value||0, target_amount: target });
+    document.getElementById('goal-name').value=''; document.getElementById('goal-current').value='';
+    document.getElementById('goal-target').value='';
+    toast('Goal added'); loadGoals();
+  } catch (e) { toast(e.message, true); }
+});
+
+// ── Delete delegation ──
+document.body.addEventListener('click', async e => {
+  const d = e.target.closest('[data-delpos],[data-delwl],[data-delbill],[data-delgoal]');
+  if (!d) return;
+  try {
+    if (d.dataset.delpos) { await api('DELETE', `/api/admin/positions/${d.dataset.delpos}`); loadPositions(); }
+    else if (d.dataset.delwl) { await api('DELETE', `/api/admin/watchlist/${d.dataset.delwl}`); loadWatchlist(); }
+    else if (d.dataset.delbill) { await api('DELETE', `/api/admin/bills/${d.dataset.delbill}`); loadBills(); }
+    else if (d.dataset.delgoal) { await api('DELETE', `/api/admin/goals/${d.dataset.delgoal}`); loadGoals(); }
+    toast('Removed');
+  } catch (e) { toast(e.message, true); }
+});
+
+// Initial load.
+loadPositions(); loadWatchlist(); loadBills(); loadGoals();
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Canopy · Weather &amp; Safety</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg0:#040806; --g1:#0f2618; --g2:#163a22; --g3:#1e5430; --g4:#28703f; --g5:#34904f; --g6:#42b462; --g7:#5cd47a; --g8:#88e8a0;
+  --t1:#e4ece6; --t2:#a8b8ac; --t3:#6a7e6e; --t4:#3e5444; --t5:#253028;
+  --r:#e05555; --r2:#ff6b6b; --gold:#c4a035; --bl:#4a90d4; --bldim:#2a5a82;
+  --glass:rgba(8,18,10,.55); --glass-bd:rgba(52,144,79,.12); --glass-bd-bright:rgba(52,144,79,.22);
+  --blur:18px; --safe-top:env(safe-area-inset-top,0px); --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body { min-height:100%; background:var(--bg0); color:var(--t1); font-family:'Outfit',sans-serif; font-weight:300; }
+body {
+  background:
+    radial-gradient(ellipse at 15% 8%, color-mix(in srgb, var(--bl) 12%, transparent), transparent 55%),
+    radial-gradient(ellipse at 85% 92%, color-mix(in srgb, var(--g3) 22%, transparent), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,17,12,1), rgba(4,8,6,1));
+  min-height:100vh; padding-bottom:calc(var(--safe-bot) + 30px);
+}
+.serif { font-family:'Cormorant Garamond',Georgia,serif; }
+.mono { font-family:'JetBrains Mono',monospace; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+@keyframes alertpulse { 0%,100%{box-shadow:0 0 0 0 rgba(224,85,85,.3);} 50%{box-shadow:0 0 0 6px rgba(224,85,85,0);} }
+
+.wrap { max-width:900px; margin:0 auto; padding:calc(var(--safe-top) + 64px) 16px 0; }
+.page-head { margin-bottom:18px; animation:fadeUp .5s ease both; }
+.page-kicker { font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--t3); margin-bottom:6px; }
+.page-title { font-family:'Cormorant Garamond',Georgia,serif; font-size:clamp(40px,8vw,58px); font-weight:300; line-height:1; }
+.loc { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--t4); margin-top:6px; }
+
+.section-label { font-size:9.5px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--t4); margin:24px 0 12px; }
+.card {
+  background:var(--glass); backdrop-filter:blur(var(--blur)); -webkit-backdrop-filter:blur(var(--blur));
+  border:1px solid var(--glass-bd); border-radius:14px; padding:16px 18px; margin-bottom:12px; animation:fadeUp .4s ease both;
+}
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+.card h3 { font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--t4); margin-bottom:12px; }
+
+/* alerts */
+.alert {
+  border-radius:14px; padding:16px 18px; margin-bottom:10px; border:1px solid;
+  animation:fadeUp .4s ease both;
+}
+.alert.extreme, .alert.severe { background:rgba(224,85,85,.1); border-color:rgba(224,85,85,.35); animation:fadeUp .4s ease both, alertpulse 2s ease infinite; }
+.alert.moderate { background:rgba(196,160,53,.08); border-color:rgba(196,160,53,.3); }
+.alert.minor, .alert.unknown { background:rgba(74,144,212,.07); border-color:rgba(74,144,212,.25); }
+.alert-event { font-family:'Cormorant Garamond',Georgia,serif; font-size:21px; font-weight:500; display:flex; align-items:center; gap:10px; }
+.alert-sev { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; padding:2px 8px; border-radius:100px; }
+.alert.extreme .alert-sev, .alert.severe .alert-sev { background:rgba(224,85,85,.2); color:var(--r2); }
+.alert.moderate .alert-sev { background:rgba(196,160,53,.18); color:var(--gold); }
+.alert.minor .alert-sev, .alert.unknown .alert-sev { background:rgba(74,144,212,.18); color:var(--bl); }
+.alert-area { font-size:12px; color:var(--t2); margin-top:6px; }
+.alert-time { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--t4); margin-top:6px; }
+.alert-desc { font-size:12.5px; color:var(--t2); line-height:1.5; margin-top:10px; max-height:0; overflow:hidden; transition:max-height .3s; }
+.alert.open .alert-desc { max-height:400px; overflow-y:auto; }
+.alert-toggle { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--t3); margin-top:8px; cursor:pointer; }
+
+.all-clear { text-align:center; padding:22px; }
+.all-clear .ico { font-size:32px; }
+.all-clear .msg { font-family:'Cormorant Garamond',Georgia,serif; font-size:22px; font-style:italic; color:var(--g7); margin-top:6px; }
+.all-clear .sub { font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--t4); margin-top:6px; }
+
+/* hurricane */
+.storm { display:flex; align-items:center; gap:14px; padding:10px 0; border-bottom:1px solid rgba(52,144,79,.06); }
+.storm:last-child { border-bottom:none; }
+.storm-name { font-family:'Cormorant Garamond',Georgia,serif; font-size:20px; font-weight:500; }
+.storm-class { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--gold); }
+.storm-meta { font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--t3); margin-left:auto; text-align:right; }
+
+/* forecast */
+.fc-now { display:flex; align-items:baseline; gap:14px; margin-bottom:8px; }
+.fc-temp { font-family:'Cormorant Garamond',Georgia,serif; font-size:54px; font-weight:600; line-height:1; }
+.fc-short { font-size:15px; color:var(--t2); }
+.fc-detail { font-size:13px; color:var(--t3); line-height:1.6; margin-top:8px; }
+.fc-days { display:flex; gap:8px; overflow-x:auto; margin-top:14px; padding-bottom:6px; }
+.fc-day { flex:0 0 auto; text-align:center; min-width:74px; background:rgba(8,18,10,.4); border:1px solid var(--glass-bd); border-radius:11px; padding:10px 8px; }
+.fc-day-name { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--t4); }
+.fc-day-temp { font-family:'Cormorant Garamond',Georgia,serif; font-size:24px; font-weight:500; margin:4px 0; }
+.fc-day-precip { font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--bl); }
+
+/* tide chart */
+.tide-chart { display:flex; align-items:flex-end; gap:1px; height:80px; margin:12px 0; }
+.tide-bar { flex:1; background:linear-gradient(180deg,var(--bl),var(--bldim)); border-radius:2px 2px 0 0; min-height:3px; opacity:.55; }
+.tide-bar.now { opacity:1; background:var(--g6); }
+.tide-events { display:flex; gap:14px; flex-wrap:wrap; }
+.tide-ev { font-family:'JetBrains Mono',monospace; font-size:11px; }
+.tide-ev .hi { color:var(--g7); } .tide-ev .lo { color:var(--bl); }
+
+/* sun/moon */
+.kv { display:flex; justify-content:space-between; padding:5px 0; font-size:13px; }
+.kv .k { color:var(--t3); } .kv .v { color:var(--t1); font-family:'JetBrains Mono',monospace; }
+
+.big { font-family:'Cormorant Garamond',Georgia,serif; font-size:30px; font-weight:500; line-height:1; }
+.aqi-badge { display:inline-block; padding:3px 10px; border-radius:100px; font-family:'JetBrains Mono',monospace; font-size:11px; }
+.aqi-good { background:rgba(52,144,79,.16); color:var(--g7); }
+.aqi-mod { background:rgba(196,160,53,.14); color:var(--gold); }
+.aqi-bad { background:rgba(224,85,85,.14); color:var(--r2); }
+
+.litem { padding:6px 0; border-bottom:1px solid rgba(52,144,79,.06); font-size:12.5px; }
+.litem:last-child { border-bottom:none; }
+.sub { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--t4); margin-top:6px; line-height:1.5; }
+.empty-note { font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--t4); padding:8px 0; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-kicker">Weather &amp; Safety</div>
+    <div class="page-title">Conditions.</div>
+    <div class="loc" id="loc">Fort Myers, FL</div>
+  </div>
+
+  <!-- ALERTS (top, prominent) -->
+  <div id="alerts"></div>
+
+  <!-- HURRICANES -->
+  <div class="section-label">Tropics</div>
+  <div class="card" id="nhc"><div class="empty-note">Checking the Atlantic…</div></div>
+
+  <!-- FORECAST -->
+  <div class="section-label">Forecast</div>
+  <div class="card" id="forecast"><div class="empty-note">Loading NWS forecast…</div></div>
+
+  <!-- TIDES + SUN/MOON -->
+  <div class="section-label">Coast &amp; Sky</div>
+  <div class="grid">
+    <div class="card" id="tides"><h3>Tides · Fort Myers</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="sunmoon"><h3>Sun &amp; Moon</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="marine"><h3>Marine · Gulf Buoy</h3><div class="empty-note">Loading…</div></div>
+    <div class="card" id="aqi"><h3>Air Quality</h3><div class="empty-note">Loading…</div></div>
+  </div>
+
+  <!-- FL QUAKES (small, bottom) -->
+  <div class="section-label">Seismic · Florida &amp; Gulf</div>
+  <div class="card" id="quakes"><div class="empty-note">Loading…</div></div>
+</div>
+
+<script src="/nav.js"></script>
+<script>
+const FT = { lat:26.640, lon:-81.872 };
+const esc = s => (s==null?'':String(s)).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+const fmtTime = iso => { try { return new Date(iso).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); } catch { return ''; } };
+
+async function load() {
+  let d;
+  try { d = await (await fetch('/api/weather-safety')).json(); }
+  catch { document.getElementById('forecast').innerHTML = '<div class="empty-note">Weather service unreachable.</div>'; return; }
+  if (d.location?.name) document.getElementById('loc').textContent = d.location.name;
+  renderAlerts(d.alerts);
+  renderNhc(d.nhc);
+  renderForecast(d.forecast);
+  renderTides(d.tides);
+  renderSunMoon();
+  renderMarine(d.marine);
+  renderAqi(d.aqi);
+  renderQuakes(d.quakes);
+}
+
+function renderAlerts(a) {
+  const el = document.getElementById('alerts');
+  if (!a || a.error || !a.alerts || a.alerts.length === 0) {
+    el.innerHTML = `<div class="card"><div class="all-clear"><div class="ico">✓</div><div class="msg">No active alerts</div><div class="sub">No watches, warnings, or advisories for your area right now.</div></div></div>`;
+    return;
+  }
+  el.innerHTML = a.alerts.map((al, i) => {
+    const sev = (al.severity || 'unknown').toLowerCase();
+    return `<div class="alert ${sev}" data-i="${i}">
+      <div class="alert-event"><span>${esc(al.event)}</span><span class="alert-sev">${esc(al.severity||'')}</span></div>
+      <div class="alert-area">${esc(al.area)}</div>
+      <div class="alert-time">${al.onset?'from '+fmtTime(al.onset):''}${al.expires?' · until '+fmtTime(al.expires):''}</div>
+      ${al.description?`<div class="alert-toggle" data-toggle="${i}">Details ▾</div><div class="alert-desc">${esc(al.description)}${al.instruction?'<br><br><strong>Instructions:</strong> '+esc(al.instruction):''}</div>`:''}
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-toggle]').forEach(t => t.onclick = () => {
+    t.closest('.alert').classList.toggle('open');
+  });
+}
+
+function renderNhc(n) {
+  const el = document.getElementById('nhc');
+  if (!n || n.error) { el.innerHTML = '<div class="empty-note">NHC feed unavailable.</div>'; return; }
+  if (!n.storms || n.storms.length === 0) {
+    el.innerHTML = `<div class="all-clear"><div class="ico">🌊</div><div class="msg">All quiet in the tropics</div><div class="sub">${esc(n.season_note||'')}</div></div>`;
+    return;
+  }
+  el.innerHTML = n.storms.map(s => `
+    <div class="storm">
+      <div>
+        <div class="storm-name">${esc(s.name)}</div>
+        <div class="storm-class">${esc(s.classification||'')} ${s.intensity?'· '+esc(s.intensity)+' kt':''}</div>
+      </div>
+      <div class="storm-meta">
+        ${s.lat!=null?`${s.lat.toFixed(1)}°, ${s.lon.toFixed(1)}°<br>`:''}
+        ${s.movement?esc(s.movement):''}
+      </div>
+    </div>`).join('') + `<div class="sub">${esc(n.season_note||'')}</div>`;
+}
+
+function renderForecast(f) {
+  const el = document.getElementById('forecast');
+  if (!f || f.error || !f.periods || f.periods.length === 0) { el.innerHTML = '<div class="empty-note">NWS forecast unavailable.</div>'; return; }
+  const now = f.periods[0];
+  const days = f.periods.filter(p => p.is_daytime).slice(0, 7);
+  el.innerHTML = `
+    <div class="fc-now">
+      <span class="fc-temp">${now.temp}°</span>
+      <div><div class="fc-short">${esc(now.short)}</div><div class="sub">${now.name} · wind ${esc(now.wind)} ${esc(now.wind_dir||'')}</div></div>
+    </div>
+    <div class="fc-detail">${esc(now.detailed)}</div>
+    <div class="fc-days">
+      ${days.map(p => `<div class="fc-day">
+        <div class="fc-day-name">${esc(p.name.replace(/ (Night|Afternoon|Morning)/,'').slice(0,3))}</div>
+        <div class="fc-day-temp">${p.temp}°</div>
+        ${p.precip!=null?`<div class="fc-day-precip">${p.precip}%</div>`:'<div class="fc-day-precip">&nbsp;</div>'}
+      </div>`).join('')}
+    </div>`;
+}
+
+function renderTides(t) {
+  const el = document.getElementById('tides');
+  const head = '<h3>Tides · Fort Myers</h3>';
+  if (!t || t.error || !t.events || t.events.length === 0) { el.innerHTML = head + '<div class="empty-note">Tide data unavailable.</div>'; return; }
+  let chart = '';
+  if (t.series && t.series.length > 2) {
+    const vals = t.series.map(s => s.v);
+    const mx = Math.max(...vals), mn = Math.min(...vals), range = mx - mn || 1;
+    const nowMs = Date.now();
+    chart = `<div class="tide-chart">${t.series.map(s => {
+      const h = ((s.v - mn) / range) * 90 + 10;
+      const isNow = Math.abs(new Date(s.t.replace(' ','T')).getTime() - nowMs) < 1800000;
+      return `<div class="tide-bar ${isNow?'now':''}" style="height:${h}%"></div>`;
+    }).join('')}</div>`;
+  }
+  el.innerHTML = head + chart + `<div class="tide-events">${t.events.map(e =>
+    `<span class="tide-ev"><span class="${e.type==='high'?'hi':'lo'}">${e.type==='high'?'▲ High':'▼ Low'}</span> ${fmtTime(e.t.replace(' ','T'))} · ${e.v.toFixed(1)}ft</span>`
+  ).join('')}</div>`;
+}
+
+function renderSunMoon() {
+  const el = document.getElementById('sunmoon');
+  const head = '<h3>Sun &amp; Moon</h3>';
+  // Local sunrise/sunset via NOAA solar approximation.
+  const times = sunTimes(new Date(), FT.lat, FT.lon);
+  // Moon phase (same calc as Discover).
+  const synodic=29.530588853, knownNew=Date.UTC(2000,0,6,18,14)/1000, nowS=Date.now()/1000;
+  let age=((nowS-knownNew)/86400)%synodic; if(age<0)age+=synodic;
+  const frac=age/synodic, illum=Math.round((1-Math.cos(2*Math.PI*frac))/2*100);
+  const names=['New','Waxing Crescent','First Quarter','Waxing Gibbous','Full','Waning Gibbous','Last Quarter','Waning Crescent'];
+  el.innerHTML = head + `
+    <div class="kv"><span class="k">Sunrise</span><span class="v">${times.sunrise||'—'}</span></div>
+    <div class="kv"><span class="k">Sunset</span><span class="v">${times.sunset||'—'}</span></div>
+    <div class="kv"><span class="k">Daylight</span><span class="v">${times.daylight||'—'}</span></div>
+    <div class="kv"><span class="k">Moon</span><span class="v">${names[Math.round(frac*8)%8]}</span></div>
+    <div class="kv"><span class="k">Illuminated</span><span class="v">${illum}%</span></div>`;
+}
+
+function renderMarine(m) {
+  const el = document.getElementById('marine');
+  const head = '<h3>Marine · Gulf Buoy</h3>';
+  if (!m || m.error || m.available === false) { el.innerHTML = head + '<div class="empty-note">Buoy data unavailable (station may be offline).</div>'; return; }
+  const cToF = c => c==null?null:Math.round(c*9/5+32);
+  const msToMph = v => v==null?null:Math.round(v*2.237);
+  const mToFt = v => v==null?null:(v*3.281).toFixed(1);
+  el.innerHTML = head +
+    (m.water_temp_c!=null?`<div class="kv"><span class="k">Water temp</span><span class="v">${cToF(m.water_temp_c)}°F</span></div>`:'') +
+    (m.wave_height_m!=null?`<div class="kv"><span class="k">Wave height</span><span class="v">${mToFt(m.wave_height_m)} ft</span></div>`:'') +
+    (m.wind_speed_ms!=null?`<div class="kv"><span class="k">Wind</span><span class="v">${msToMph(m.wind_speed_ms)} mph</span></div>`:'') +
+    (m.air_temp_c!=null?`<div class="kv"><span class="k">Air temp</span><span class="v">${cToF(m.air_temp_c)}°F</span></div>`:'') +
+    `<div class="sub">NDBC buoy ${esc(m.buoy)}</div>`;
+}
+
+function renderAqi(a) {
+  const el = document.getElementById('aqi');
+  const head = '<h3>Air Quality</h3>';
+  if (!a || a.error || a.available === false) { el.innerHTML = head + '<div class="empty-note">No nearby air-quality station reporting.</div>'; return; }
+  const pm = (a.measures||[]).find(m => m.parameter === 'pm25');
+  let badge = '';
+  if (pm) {
+    const v = pm.value;
+    const cls = v <= 12 ? 'aqi-good' : v <= 35 ? 'aqi-mod' : 'aqi-bad';
+    const label = v <= 12 ? 'Good' : v <= 35 ? 'Moderate' : 'Unhealthy';
+    badge = `<div class="big">${v}<span style="font-size:14px;color:var(--t4)"> ${esc(pm.unit||'')}</span></div><div style="margin-top:8px"><span class="aqi-badge ${cls}">PM2.5 · ${label}</span></div>`;
+  }
+  el.innerHTML = head + badge + `<div class="sub">${esc(a.location||'')}</div>` +
+    (a.measures||[]).filter(m=>m.parameter!=='pm25').slice(0,3).map(m=>`<div class="kv"><span class="k">${esc(m.parameter.toUpperCase())}</span><span class="v">${m.value} ${esc(m.unit||'')}</span></div>`).join('');
+}
+
+function renderQuakes(q) {
+  const el = document.getElementById('quakes');
+  if (!q || q.error) { el.innerHTML = '<div class="empty-note">USGS unavailable.</div>'; return; }
+  if (!q.quakes || q.quakes.length === 0) { el.innerHTML = '<div class="empty-note">No M2.5+ quakes in the Florida/Gulf region in the last 7 days. (Florida is seismically quiet — this is the expected state.)</div>'; return; }
+  el.innerHTML = q.quakes.map(x => `<div class="litem"><strong>M${x.mag.toFixed(1)}</strong> ${esc(x.place)}<div class="sub">${Math.floor((Date.now()-x.time)/3600000)}h ago</div></div>`).join('');
+}
+
+// NOAA solar calc — sunrise/sunset for a date+location, local time strings.
+function sunTimes(date, lat, lon) {
+  const rad=Math.PI/180, deg=180/Math.PI;
+  const start=new Date(Date.UTC(date.getFullYear(),0,0));
+  const day=Math.floor((date-start)/86400000);
+  function calc(isSunrise){
+    const zenith=90.833;
+    const lngHour=lon/15;
+    const t=day+((isSunrise?6:18)-lngHour)/24;
+    const M=(0.9856*t)-3.289;
+    let L=M+(1.916*Math.sin(M*rad))+(0.020*Math.sin(2*M*rad))+282.634; L=(L+360)%360;
+    let RA=deg*Math.atan(0.91764*Math.tan(L*rad)); RA=(RA+360)%360;
+    RA+=(Math.floor(L/90)*90)-(Math.floor(RA/90)*90); RA/=15;
+    const sinDec=0.39782*Math.sin(L*rad), cosDec=Math.cos(Math.asin(sinDec));
+    const cosH=(Math.cos(zenith*rad)-(sinDec*Math.sin(lat*rad)))/(cosDec*Math.cos(lat*rad));
+    if(cosH>1||cosH<-1) return null;
+    let H=isSunrise?360-deg*Math.acos(cosH):deg*Math.acos(cosH); H/=15;
+    const T=H+RA-(0.06571*t)-6.622;
+    let UT=(T-lngHour)%24; if(UT<0)UT+=24;
+    return UT;
+  }
+  const fmt=(ut)=>{ if(ut==null)return null; const local=new Date(date); local.setUTCHours(Math.floor(ut),Math.round((ut%1)*60),0,0); return local.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}); };
+  const sr=calc(true), ss=calc(false);
+  let daylight=null;
+  if(sr!=null&&ss!=null){ let h=ss-sr; if(h<0)h+=24; daylight=`${Math.floor(h)}h ${Math.round((h%1)*60)}m`; }
+  return { sunrise:fmt(sr), sunset:fmt(ss), daylight };
+}
+
+load();
+setInterval(load, 5 * 60 * 1000);
+</script>
+</body>
+</html>

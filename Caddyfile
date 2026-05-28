@@ -1,0 +1,19 @@
+# Optional Caddy config for Phase C2+.
+# Not required for C1 — direct http://dwight-macbook:3000 over Tailscale works.
+#
+# When ready, install Caddy: brew install caddy
+# Run: sudo caddy run --config /Users/dwight/Canopy/Caddyfile
+#
+# This proxies http://canopy.local → Canopy backend on :3000.
+
+canopy.local {
+  reverse_proxy localhost:3000
+}
+
+# Alternative with Tailscale HTTPS — uncomment when adopting:
+# Requires `tailscale cert` provisioning on the MacBook first.
+#
+# https://dwight-macbook.your-tailnet.ts.net {
+#   tls /Users/dwight/.cache/tailscale/cert.pem /Users/dwight/.cache/tailscale/key.pem
+#   reverse_proxy localhost:3000
+# }
